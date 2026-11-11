@@ -62,6 +62,12 @@ Environment variables (details in the header of `worker.js`): `NOTION_TOKEN`, `N
 ### Coach feedback
 People are asked for feedback in three ways: an inline "Is this helping?" after the first map, a card when they close the Coach, and once when the mouse leaves the page (desktop only, and not when the Coach is built into the home page). A Yes or Not really click is saved straight away; the comment box is optional.
 
+## Visitor pop-up (`visitor.js`)
+
+Every browser gets a random visitor ID on arrival, and actions logged to Notion carry it. After 3 minutes of active use, a "Keep going" pop-up invites the visitor to share their name, email and who sent them (optional), with an unticked box for email updates. Submitting fills the name and email into every earlier row with that visitor ID.
+
+"Continue without sharing" closes the pop-up and logs one *Continued without sharing* row (source `continue-anonymous`) to *Users & Feedback*. The pop-up then stays away for 14 days in that browser; after that, the 3-minute count restarts on the next visit. The privacy page never shows the pop-up. To change the timings, edit `LIMIT` (3 minutes) and `SNOOZE` (14 days) at the top of `visitor.js`, and keep the privacy policy in step.
+
 ## Forms (Web3Forms)
 
 **Talk to Us** (About Us page) sends through [Web3Forms](https://web3forms.com). Put your access key in `forms-config.js`:

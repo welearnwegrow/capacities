@@ -1,7 +1,9 @@
 /* Visitor sign-in. Every browser gets a Visitor ID on arrival; all logs to Notion
    carry it. After 3 minutes of active use the "Keep going" form asks for name +
-   email (no way to dismiss). On submit, /identify fills the name and email into
-   every earlier row with that Visitor ID. Details are reused across the site. */
+   email. "Continue without sharing" closes it, logs one anonymous event, and
+   snoozes it for 14 days; after that the 3-minute count restarts on the next visit.
+   On submit, /identify fills the name and email into every earlier row with that
+   Visitor ID. Details are reused across the site. */
 (function(){
   var KEY='ioc-visitor';
   function get(){
@@ -17,7 +19,7 @@
     }catch(err){}
   }
   window.iocVisitor=get;
-  var VID='ioc-vid', ACT='ioc-active-ms', LIMIT=180000;
+  var VID='ioc-vid', ACT='ioc-active-ms', LIMIT=180000, SKIP='ioc-skip-until', SNOOZE=14*24*60*60*1000;
   function uuid(){ try{ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID(); }catch(e){} return 'v-'+Date.now().toString(16)+'-'+Math.random().toString(16).slice(2); }
   function vid(){ try{ var x=localStorage.getItem(VID); if(!x){ x=uuid(); localStorage.setItem(VID,x); } return x; }catch(e){ return ''; } }
   window.iocVisitorId=vid;
@@ -73,17 +75,23 @@
     ov.innerHTML='<form style="width:100%;max-width:440px;background:#fbf8f1;border:1px solid rgba(176,130,47,.35);border-radius:20px;padding:30px 28px 24px;box-shadow:0 24px 60px rgba(20,30,25,.3);font-family:PT Sans,sans-serif;display:flex;flex-direction:column;gap:14px">'+
       '<div style="display:flex;align-items:center;gap:10px"><img src="favicon.png" alt="" style="width:34px;height:34px"><span style="font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8a7a4a">Systems Change Learning Guide</span></div>'+
       '<div style="font-family:Newsreader,serif;font-size:30px;line-height:1.1;color:#1f3a36">Keep going</div>'+
-      '<p style="margin:0;font-size:14.5px;line-height:1.6;color:#4a5752">You\'ve been exploring for a few minutes. This guide is free and open to anyone learning to change complex systems. To keep using it, please introduce yourself. This browser will remember you, and what you\'ve done here so far will be saved under your name.</p>'+
+      '<p style="margin:0;font-size:14.5px;line-height:1.6;color:#4a5752">You\'ve been exploring for a few minutes. This guide is free and open to anyone learning to change complex systems. We look at how people move through the guide so we can keep making it better. To help, share who you are and how you found us.</p>'+
       '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#46514a">Name<input name="n" required autocomplete="name" style="'+inp+'"></label>'+
       '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#46514a">Email<input name="e" type="email" required autocomplete="email" style="'+inp+'"></label>'+
       '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#46514a"><span>Who sent you here? <span style="font-weight:400;color:#7a8a83">(optional)</span></span><input name="r" placeholder="A person, organization or link" style="'+inp+'"></label>'+
-      '<label style="display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.45;color:#46514a;cursor:pointer"><input name="u" type="checkbox" checked style="width:17px;height:17px;margin:1px 0 0;flex:none;accent-color:#46716f">Keep me posted by email as the guide grows. Untick to opt out.</label>'+
+      '<label style="display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.45;color:#46514a;cursor:pointer"><input name="u" type="checkbox" style="width:17px;height:17px;margin:1px 0 0;flex:none;accent-color:#46716f">Keep me posted by email as the guide grows.</label>'+
       '<div data-err style="display:none;font-size:12.5px;color:#9a4a2d">Please enter your name and a valid email address.</div>'+
       '<button type="submit" style="margin-top:4px;font-family:PT Sans,sans-serif;font-size:15.5px;font-weight:700;color:#fff;background:#46716f;border:none;border-radius:26px;padding:14px 22px;cursor:pointer;box-shadow:0 8px 20px rgba(70,113,111,.3)">Continue →</button>'+
-      '<p style="margin:0;font-size:12px;line-height:1.5;color:#7a8a83;text-align:center">See our <a href="privacy.html" style="color:#46716f">privacy policy</a>.</p></form>';
+      '<p style="margin:0;font-size:12px;line-height:1.5;color:#7a8a83;text-align:center">See our <a href="privacy.html" style="color:#46716f">privacy policy</a> · or <button type="button" data-skip style="font:inherit;color:#46716f;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline">continue without sharing</button></p></form>';
     document.body.appendChild(ov);
     var f=ov.querySelector('form'); if(pre) f.e.value=pre;
     setTimeout(function(){ try{ f.n.focus(); }catch(e){} },50);
+    ov.querySelector('[data-skip]').addEventListener('click',function(){
+      try{ localStorage.setItem(SKIP,String(Date.now()+SNOOZE)); }catch(err){}
+      if(window.iocLogAction) window.iocLogAction('continue-anonymous','Continued without sharing');
+      if(window.track){ try{ window.track('continue_anonymous'); }catch(err){} }
+      ov.remove();
+    });
     f.addEventListener('submit',function(ev){
       ev.preventDefault();
       var n=f.n.value.trim(), e=f.e.value.trim(), r=(f.r.value||'').trim().slice(0,300), u=!!f.u.checked;
@@ -97,6 +105,10 @@
   // Counts active time only: tab visible and some interaction in the last minute.
   // Stored in the browser so it carries across pages and visits.
   function timer(){
+    // Skipped recently: stay quiet. Snooze over: clear it and restart the 3-minute count.
+    try{ var until=+localStorage.getItem(SKIP)||0;
+      if(until){ if(Date.now()<until) return; localStorage.removeItem(SKIP); localStorage.setItem(ACT,'0'); }
+    }catch(e){}
     var last=Date.now(), mark=function(){ last=Date.now(); };
     ['pointermove','pointerdown','keydown','scroll','wheel','touchstart'].forEach(function(t){ window.addEventListener(t,mark,{passive:true,capture:true}); });
     window.addEventListener('message',function(ev){ if(ev&&ev.data&&ev.data.iocActive) mark(); });

@@ -1,6 +1,6 @@
 (function(){
   var KEY='ioc-assess-v1';
-  var BANDS=[{name:'Personal grounding',color:'#46716f'},{name:'Collective Strategy',color:'#5b6733'},{name:'Systemic Action',color:'#a8542d'}];
+  var BANDS=[{name:'Personal Grounding (Power within)',color:'#46716f'},{name:'Collective Strategy (Power with)',color:'#5b6733'},{name:'Systemic Action (Power to)',color:'#a8542d'}];
   var LV=['','Beginner (0-2)','Developing (2-5)','Effective (5-10)','Influential (10+)'];
   var levels={}, meta={}, assessOn=false, cellMap={};
   try{ levels=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ levels={}; }

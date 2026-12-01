@@ -464,6 +464,14 @@ class Component extends DCLogic {
   }
   resetPlan(){ this.setState({methods:{}, conditions:{}, contextCap:null}); }
 
+  // Keep ?capacity= in the address bar in step with the learning-area filter, so the link can be copied and shared.
+  _syncCapUrl(v){
+    try {
+      const u = new URL(window.location.href);
+      if (v) u.searchParams.set('capacity', v); else u.searchParams.delete('capacity');
+      window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+    } catch(e){}
+  }
   renderVals(){
     const d=this._data(); const cols=this._cols(); const tab=this.state.tab;
     const awaitingLive = false;
@@ -582,12 +590,12 @@ class Component extends DCLogic {
       // library
       libSearch:this.state.libSearch,
       onSearch:(e)=>this.setState({libSearch:e.target.value}),
-      clearFilters:()=>this.setState({libGroups:{},libMediums:{},libGS:false,libSearch:'',capFilter:null}),
-      capFilterActive:!!this.state.capFilter, capFilterLabel:this.state.capFilter||'', capFilterColor:this.state.capFilter?cols[this._groupOf(this.state.capFilter)].accent:'#8a6a45', clearCapFilter:()=>this.setState({capFilter:null}),
+      clearFilters:()=>{ this.setState({libGroups:{},libMediums:{},libGS:false,libSearch:'',capFilter:null}); this._syncCapUrl(null); },
+      capFilterActive:!!this.state.capFilter, capFilterLabel:this.state.capFilter||'', capFilterColor:this.state.capFilter?cols[this._groupOf(this.state.capFilter)].accent:'#8a6a45', clearCapFilter:()=>{ this.setState({capFilter:null}); this._syncCapUrl(null); },
       clearStyle:{ fontFamily:"'PT Sans',sans-serif", fontSize:'12.5px', fontWeight:700, padding:'9px 14px', borderRadius:'9px', border:'1px solid rgba(120,105,75,.32)', background:'transparent', color:'#8a6a45', cursor:'pointer' },
       groupChips, mediumChips, libList, capGroups,
       capFilterVal:this.state.capFilter||'',
-      onCapSelect:(e)=>this.setState({capFilter:e.target.value||null}),
+      onCapSelect:(e)=>{ const v=e.target.value||null; this.setState({capFilter:v}); this._syncCapUrl(v); },
       libCountText:filtered.length+' of '+d.resources.length+' resources',
       libEmpty:filtered.length===0,
       // studio

@@ -92,7 +92,7 @@
                 </div>
               </div>
               <div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);border-radius:10px 3px 3px 10px;overflow:hidden;background:#FCFBF7;border:1px solid rgba(120,105,75,.22);box-shadow:0 16px 30px rgba(40,50,35,.2);padding:16px 15px 13px;display:flex;flex-direction:column;gap:8px">
-                <div style="font-family:'Newsreader',serif;font-weight:500;font-size:15px;line-height:1.2;color:#233029;text-wrap:pretty">{{ b.title }}</div>
+                <div style="font-family:'Newsreader',serif;font-weight:500;font-size:15px;line-height:1.2;color:#233029;text-wrap:pretty">{{ b.fullName }}</div>
                 <p style="font-family:'PT Sans',sans-serif;font-size:12px;line-height:1.5;color:#3f4a48;margin:0;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:10;-webkit-box-orient:vertical">{{ b.desc }}</p>
                 <a href="{{ b.url }}" target="_blank" rel="noopener" onClick="{{ stop }}" style="font-family:'PT Sans',sans-serif;font-weight:700;font-size:12px;text-decoration:none;color:#46716f;border-top:1px solid rgba(120,105,75,.14);padding-top:8px">Open resource →</a>
               </div>
@@ -105,7 +105,10 @@
     <div style="height:8px;margin:0 10px;background:linear-gradient(180deg, rgba(60,48,30,.18), transparent)"></div>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-    <div style="font-family:'PT Sans',sans-serif;font-size:12px;color:#6b7d6a">Hover a cover to read the back</div>
+    <div style="display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap">
+      <div style="font-family:'PT Sans',sans-serif;font-size:12px;color:#6b7d6a">Hover a cover to read the back, or a spine to pull it out</div>
+      <a href="{{ seeAllHref }}" style="font-family:'PT Sans',sans-serif;font-size:13px;font-weight:700;text-decoration:none;color:{{ panelInk2 }}">{{ seeAllText }}</a>
+    </div>
     <sc-if value="{{ showDots }}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;gap:6px;align-items:center">
         <sc-for list="{{ dots }}" as="d" hint-placeholder-count="5">
@@ -119,7 +122,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1040,&quot;height&quot;:440},&quot;weekOffset&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;},&quot;compact&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
 class Component extends DCLogic {
-  state = { faceOut: [0, 1, 2, 3, 4], hover: -1 };
+  state = { faceOut: [0, 1, 2], hover: -1 };
   componentDidMount(){
     this._u = () => this.forceUpdate();
     window.addEventListener('research-data-updated', this._u);
@@ -165,10 +168,13 @@ class Component extends DCLogic {
       'linear-gradient(0deg, transparent 62%, rgba(0,0,0,.07) 62% 63%, transparent 63%)',
       'repeating-radial-gradient(circle at 100% 100%, rgba(255,255,255,.06) 0 1px, transparent 1px 16px)'
     ];
-    // Only resources featured for this area (max 5). Global South voices first, then the rest; weekly shuffle within each.
-    const picked = res.filter(r => featFor(r, area.label))
-      .map(r => ({ r, k: (r.globalSouth ? 0 : 1) * 1e10 + this._hash(r.name + '|' + w) }))
-      .sort((a, b) => a.k - b.k).slice(0, 5).map(x => x.r);
+    // Every resource tagged with this area. Order: featured + Global South, then featured, then Global South,
+    // then the rest; weekly shuffle within each tier. The first 3 face out as covers; up to 20 more sit as spines.
+    const inArea = res.filter(r => (r.caps || []).indexOf(area.label) >= 0);
+    const tier = r => r.featured && r.globalSouth ? 0 : r.featured ? 1 : r.globalSouth ? 2 : 3;
+    const picked = inArea
+      .map(r => ({ r, k: tier(r) * 1e10 + this._hash(r.name + '|' + w) }))
+      .sort((a, b) => a.k - b.k).slice(0, this.props.compact ? 5 : 23).map(x => x.r);
     const norm = u => { if (!u) return '#'; u = String(u).trim(); return /^https?:\/\//i.test(u) ? u : 'https://' + u.replace(/^\/+/, ''); };
     const touch = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: none)').matches;
     const st = this.state;
@@ -176,7 +182,10 @@ class Component extends DCLogic {
       const h = this._hash(r.name || 'x');
       const pal = PAL[g][h % 3];
       const parts = String(r.name || '').split(/:\s+| - | \| /);
-      const title = parts[0]; const tLen = title.length;
+      // People entries are titled "Person: Work", so the work is the cover title and the person the byline.
+      const isPeople = (r.types || []).indexOf('People') >= 0 && parts.length > 1;
+      const title = isPeople ? parts[1] : parts[0]; const tLen = title.length;
+      const subtitle = isPeople ? 'by ' + parts[0] : parts.slice(1).join(': ');
       const types = (r.types || []).filter(t => t !== 'Open Source');
       const cover = st.faceOut.indexOf(k) >= 0;
       const hov = st.hover === k;
@@ -191,7 +200,7 @@ class Component extends DCLogic {
         pattern: pats[(h >> 3) % pats.length],
         spineFx: 'linear-gradient(90deg, rgba(0,0,0,.10), transparent 30%, transparent 70%, rgba(0,0,0,.12))',
         type: types[0] || 'Resource', open: (r.types || []).indexOf('Open Source') >= 0,
-        title, subtitle: parts.slice(1).join(': '),
+        title, subtitle, fullName: r.name,
         titleSize: tLen > 60 ? '17px' : tLen > 34 ? '20px' : tLen > 18 ? '24px' : '28px',
         cTitleSize: tLen > 60 ? '12px' : tLen > 34 ? '13.5px' : tLen > 18 ? '15.5px' : '18px',
         desc: r.desc, url: norm(r.url),
@@ -208,6 +217,7 @@ class Component extends DCLogic {
       areaName: area.label, books, stop: (e) => e.stopPropagation(),
       isCompact: !!this.props.compact, isFull: !this.props.compact,
       seeAllHref: 'resources.html?capacity=' + encodeURIComponent(area.label || ''),
+      seeAllText: 'See all ' + inArea.length + ' in the library →',
       panelBg: ({ teal: 'linear-gradient(180deg,#e6efed,#d7e5e2)', green: 'linear-gradient(180deg,#eef0df,#e1e6c8)', coral: 'linear-gradient(180deg,#f7eae1,#efd9ca)' })[g],
       panelBd: ({ teal: 'rgba(70,113,111,.30)', green: 'rgba(118,131,74,.32)', coral: 'rgba(189,106,71,.32)' })[g],
       panelInk: ({ teal: '#233f3d', green: '#3b4420', coral: '#6e3317' })[g],

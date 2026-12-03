@@ -40,7 +40,7 @@ Columns that change how a resource appears:
 
 ### This week's bookshelf
 
-Each week the home page features one learning area (the week starts on Monday). It rotates only through areas that have at least one resource featured for them. The shelf shows only resources featured for that area, up to five, with Global South voices first. The panel colour follows the area's domain.
+Each week the home page features one learning area (the week starts on Monday). It rotates only through areas that have at least one resource featured for them. The shelf shows every resource tagged with that area, in this order: featured and Global South voices, then featured, then Global South voices, then the rest (shuffled weekly within each group). The first three face out as covers; up to 20 more sit as spines you can scroll through and pull out, followed by a "See all N in the library" link. Resources tagged **People** (titled "Person: Work") show the work as the cover title and the person as the byline. The panel colour follows the area's domain.
 
 ## Systems Change Coach & the Cloudflare Worker
 

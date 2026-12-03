@@ -58,6 +58,7 @@
     <sc-for list="{{ navItems }}" as="it" hint-placeholder-count="5">
       <a href="{{ it.href }}" style="{{ it.style }}">{{ it.label }}</a>
     </sc-for>
+    <button type="button" onClick="{{ share }}" title="Share a link to this page, with any filters you've chosen" style="display:flex;align-items:center;gap:6px;font-family:'PT Sans',sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;color:#2f5753;background:rgba(255,255,255,.6);border:1px solid rgba(70,113,111,.45);border-radius:20px;padding:7px 14px;cursor:pointer;white-space:nowrap"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex:none"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg><span>{{ shareLabel }}</span></button>
     <button onClick="{{ openGuide }}" style="display:flex;align-items:center;gap:7px;font-family:'PT Sans',sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;color:#fff;background:linear-gradient(120deg,#bd8f34,#96701c);border:none;border-radius:20px;padding:8px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(120,90,20,.25);white-space:nowrap"><span style="font-size:13px;line-height:1">✦</span><span>Guide Me</span></button>
   </div>
   <button class="sn-burger" onClick="{{ toggle }}" aria-label="Menu" aria-expanded="{{ open }}" style="align-items:center;justify-content:center;width:44px;height:44px;flex-direction:column;background:rgba(255,255,255,.55);border:1px solid rgba(70,90,85,.18);border-radius:11px;cursor:pointer;padding:0">
@@ -67,6 +68,7 @@
     <sc-for list="{{ navItems }}" as="it" hint-placeholder-count="5">
       <a href="{{ it.href }}" style="{{ it.panelStyle }}">{{ it.label }}</a>
     </sc-for>
+    <button type="button" onClick="{{ share }}" style="display:flex;align-items:center;justify-content:center;gap:8px;font-family:'PT Sans',sans-serif;font-size:16px;font-weight:700;color:#2f5753;background:#fff;border:1px solid rgba(70,113,111,.45);border-radius:24px;padding:12px 18px;margin-top:10px;cursor:pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex:none"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg><span>{{ shareLabel }}</span></button>
     <button onClick="{{ openGuide }}" style="display:flex;align-items:center;justify-content:center;gap:8px;font-family:'PT Sans',sans-serif;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(120deg,#bd8f34,#96701c);border:none;border-radius:24px;padding:13px 18px;margin-top:10px;cursor:pointer"><span>✦</span><span>Guide Me</span></button>
   </div>
 </nav>
@@ -74,7 +76,34 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;about&quot;,&quot;resources&quot;,&quot;tagmatch&quot;,&quot;engage&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 class Component extends DCLogic {
-  state = { open:false };
+  state = { open:false, shareMsg:'' };
+  // Share the page as it is now. Pages keep their view in the address bar
+  // (e.g. resources.html?type=People), so location.href carries the filters.
+  _flash(msg){ this.setState({ shareMsg:msg }); clearTimeout(this._st); this._st=setTimeout(()=>this.setState({ shareMsg:'' }), 2200); }
+  _copy(url){
+    const done=()=>this._flash('Link copied');
+    const legacy=()=>{
+      try{
+        const t=document.createElement('textarea'); t.value=url; t.setAttribute('readonly',''); t.style.position='fixed'; t.style.opacity='0';
+        document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); document.body.removeChild(t);
+        if(ok){ done(); return; }
+      }catch(e){}
+      try{ window.prompt('Copy this link:', url); }catch(e){}
+    };
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done, legacy); return; } }catch(e){}
+    legacy();
+  }
+  _share(){
+    const url = window.location.href;
+    const title = document.title || 'Systems Change Learning Guide';
+    try{ if(window.track) window.track('share_page', { page: window.location.pathname, has_filters: !!window.location.search }); }catch(e){}
+    if(navigator.share){
+      this.setState({ open:false });
+      navigator.share({ title:title, url:url }).catch(err=>{ if(!err || err.name!=='AbortError') this._copy(url); });
+      return;
+    }
+    this._copy(url);
+  }
   renderVals(){
     const active = this.props.active || '';
     const base = { fontFamily:"'PT Sans',sans-serif", fontSize:'13px', fontWeight:700, letterSpacing:'.02em', textDecoration:'none', color:'#5f7a73', padding:'5px 0', borderBottom:'2px solid transparent', whiteSpace:'nowrap' };
@@ -93,6 +122,8 @@ class Component extends DCLogic {
       openClass: this.state.open ? 'sn-open' : '',
       toggle: () => this.setState(s => ({ open: !s.open })),
       openGuide: () => { this.setState({ open:false }); window.dispatchEvent(new CustomEvent('gm-open')); },
+      share: () => this._share(),
+      shareLabel: this.state.shareMsg || 'Share',
       navItems: items.map(it => ({ label:it.label, href:it.href, style: active===it.key ? on : base, panelStyle: active===it.key ? pOn : pBase }))
     };
   }

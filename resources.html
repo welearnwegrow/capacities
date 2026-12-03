@@ -365,13 +365,42 @@ class Component extends DCLogic {
       }, 40);
     }
     try {
-      const p = new URLSearchParams(window.location.search).get('capacity');
+      const sp = new URLSearchParams(window.location.search);
+      const p = sp.get('capacity');
       if (p) {
         const match = this._data().capacities.find(c => c.label === p);
         if (match) this.setState({ tab:'library', capFilter: match.label });
       }
-      if (new URLSearchParams(window.location.search).get('suggest')) {
+      // Restore the rest of a shared view: ?type=People&type=Books&group=teal&gs=1&q=ostrom
+      const restore = {};
+      const types = sp.getAll('type').filter(Boolean);
+      if (types.length) { const m = {}; types.forEach(t => { m[t] = true; }); restore.libMediums = m; }
+      const groups = sp.getAll('group').filter(g => ['teal','green','coral'].indexOf(g) >= 0);
+      if (groups.length) { const g = {}; groups.forEach(k => { g[k] = true; }); restore.libGroups = g; }
+      if (sp.get('gs') === '1') restore.libGS = true;
+      const q = sp.get('q'); if (q) restore.libSearch = q;
+      if (Object.keys(restore).length) { restore.tab = 'library'; this.setState(restore); }
+      if (sp.get('suggest')) {
         this.setState({ submitOpen:true, submitDone:false });
+      }
+    } catch(e){}
+    this._urlReady = true;
+  }
+  // Keep the address bar in step with every library filter, so the link (or the Share button) carries the view.
+  _syncUrl(){
+    if (!this._urlReady) return;
+    try {
+      const s = this.state;
+      const u = new URL(window.location.href);
+      ['capacity','type','group','gs','q'].forEach(k => u.searchParams.delete(k));
+      if (s.capFilter) u.searchParams.set('capacity', s.capFilter);
+      Object.keys(s.libMediums || {}).sort().forEach(t => u.searchParams.append('type', t));
+      Object.keys(s.libGroups || {}).sort().forEach(g => u.searchParams.append('group', g));
+      if (s.libGS) u.searchParams.set('gs', '1');
+      const q = (s.libSearch || '').trim(); if (q) u.searchParams.set('q', q);
+      const next = u.pathname + u.search + u.hash;
+      if (next !== window.location.pathname + window.location.search + window.location.hash) {
+        window.history.replaceState(window.history.state, '', next);
       }
     } catch(e){}
   }
@@ -473,6 +502,7 @@ class Component extends DCLogic {
     } catch(e){}
   }
   renderVals(){
+    this._syncUrl();
     const d=this._data(); const cols=this._cols(); const tab=this.state.tab;
     const awaitingLive = false;
     const tabBase={ fontFamily:"'PT Sans',sans-serif", fontSize:'14px', fontWeight:700, padding:'11px 16px', border:'none', background:'transparent', cursor:'pointer', borderBottom:'3px solid transparent', marginBottom:'-1px', color:'#9a8d76' };

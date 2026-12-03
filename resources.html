@@ -448,7 +448,10 @@ class Component extends DCLogic {
     if (M[t]) return M[t];
     // any new/unknown type gets a stable, distinct colour derived from its name
     let h=0; for(let i=0;i<t.length;i++){ h=(h*31 + t.charCodeAt(i))>>>0; }
-    return 'hsl('+(h%360)+' 42% 42%)';
+    // Same colour as hsl(h 42% 42%), but as a hex code so '+1f' can add the pale tag background.
+    const hue=h%360, s=.42, l=.42, a=s*Math.min(l,1-l);
+    const f=n=>{ const k=(n+hue/30)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0'); };
+    return '#'+f(0)+f(8)+f(4);
   }
   _normUrl(u){
     if(!u) return '#';

@@ -115,6 +115,7 @@
 <div class="ioc-root" style="position:relative;min-height:100vh;background:transparent;display:flex;flex-direction:column;align-items:center">
 
   <dc-import name="SiteNav" active="home" hint-size="100%,58px" style="display:block;width:100vw;margin-bottom:22px"></dc-import>
+  <main style="display:flex;flex-direction:column;align-items:center;width:100%">
 
   <!-- title block -->
   <div style="position:relative;width:1040px;max-width:100%;margin-bottom:22px;padding-top:30px;text-align:left">
@@ -126,17 +127,17 @@
   <!-- ===== ENTRY POINTS ===== -->
   <div style="width:1040px;max-width:100%;margin:0 auto 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px">
       <a href="metaprocess.html" style="display:flex;flex-direction:column;gap:8px;text-decoration:none;background:#FCFBF7;border:1px solid rgba(120,105,75,.2);border-radius:16px;padding:20px 20px 18px;box-shadow:0 8px 22px rgba(40,50,35,.07)">
-        <span style="font-family:'PT Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8a7a4a">I need a method</span>
+        <span style="font-family:'PT Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6f6238">I need a method</span>
         <span style="font-family:'Newsreader',serif;font-weight:500;font-size:23px;line-height:1.15;color:#1f3a36">Use our design canvas →</span>
         <span style="font-family:'PT Sans',sans-serif;font-size:14px;line-height:1.5;color:#4a5752">Five stages for intervening in complex systems, each with a reflection canvas you can download and work through.</span>
       </a>
       <a href="resources.html" style="display:flex;flex-direction:column;gap:8px;text-decoration:none;background:#FCFBF7;border:1px solid rgba(120,105,75,.2);border-radius:16px;padding:20px 20px 18px;box-shadow:0 8px 22px rgba(40,50,35,.07)">
-        <span style="font-family:'PT Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8a7a4a">I need resources</span>
+        <span style="font-family:'PT Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6f6238">I need resources</span>
         <span style="font-family:'Newsreader',serif;font-weight:500;font-size:23px;line-height:1.15;color:#1f3a36">Browse the library →</span>
         <span style="font-family:'PT Sans',sans-serif;font-size:14px;line-height:1.5;color:#4a5752">Books, toolkits, courses and cases gathered by a community of changemakers and educators.</span>
       </a>
       <a href="engage.html#eg-contact" style="display:flex;flex-direction:column;gap:8px;text-decoration:none;background:#FCFBF7;border:1px solid rgba(120,105,75,.2);border-radius:16px;padding:20px 20px 18px;box-shadow:0 8px 22px rgba(40,50,35,.07)">
-        <span style="font-family:'PT Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8a7a4a">I need guidance</span>
+        <span style="font-family:'PT Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6f6238">I need guidance</span>
         <span style="font-family:'Newsreader',serif;font-weight:500;font-size:23px;line-height:1.15;color:#1f3a36">Talk to us →</span>
         <span style="font-family:'PT Sans',sans-serif;font-size:14px;line-height:1.5;color:#4a5752">A custom pathway designed with your team, on a sliding scale so budget is never the barrier.</span>
       </a>
@@ -210,7 +211,7 @@
           <div onClick="{{ o.onToggle }}" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:52px">
             <div style="flex:1;min-width:0">
               <div style="font-family:'PT Serif',serif;font-weight:700;font-size:16px;color:#6B5527">{{ o.title }}</div>
-              <div style="font-family:'PT Sans',sans-serif;font-style:italic;font-size:12.5px;line-height:1.4;color:#977c45">{{ o.sub }}</div>
+              <div style="font-family:'PT Sans',sans-serif;font-style:italic;font-size:12.5px;line-height:1.4;color:#6f6238">{{ o.sub }}</div>
             </div>
             <span style="color:#6B5527;font-size:20px;font-weight:700;flex:none;line-height:1">{{ o.chev }}</span>
           </div>
@@ -270,16 +271,16 @@
     <!-- domain banners + orientation cards (lifted out of grain layer for clean white fill) -->
     <div style="position: absolute; left: 892px; top: 469px; transform: translate(-50%,-50%); font-family: 'PT Serif',serif; font-weight: 700; font-size: 15px; letter-spacing: .04em; color: #69763f; background: rgba(252,251,247,0.42); padding: 5px 13px; border-radius: 11px; white-space: nowrap" data-tip="grp-green" data-edit="ban-collective"><div style="display: flex; flex-direction: column; align-items: center; line-height: 1.15"><span>Collective Strategy</span><span style="font-size: 11px; font-weight: 400; font-style: italic; letter-spacing: .02em">(Power with)</span></div></div><div style="position: absolute; left: 203px; top: 981px; transform: translate(-50%,-50%); font-family: 'PT Serif',serif; font-weight: 700; font-size: 15px; letter-spacing: .04em; color: #a85c38; background: rgba(252,251,247,0.42); padding: 5px 13px; border-radius: 11px; white-space: nowrap" data-tip="grp-coral" data-edit="ban-action"><div style="display: flex; flex-direction: column; align-items: center; line-height: 1.15"><span>Systemic Action</span><span style="font-size: 11px; font-weight: 400; font-style: italic; letter-spacing: .02em">(Power to)</span></div></div><div style="position: absolute; left: 371px; top: 227px; transform: translate(-50%,-50%); font-family: 'PT Serif',serif; font-weight: 700; font-size: 15px; letter-spacing: .04em; color: #3c5f5d; background: rgba(252,251,247,0.42); padding: 5px 13px; border-radius: 11px; white-space: nowrap" data-tip="grp-teal" data-edit="ban-within"><div style="display: flex; flex-direction: column; align-items: center; line-height: 1.15"><span>Personal Grounding</span><span style="font-size: 11px; font-weight: 400; font-style: italic; letter-spacing: .02em">(Power within)</span></div></div><div style="position: absolute; left: 685px; top: 183px; transform: translate(-50%,-50%); width: 123px; text-align: center; background: rgba(252,251,247,0.96); border: 1px solid rgba(217,187,120,0.55); border-radius: 9px; padding: 4px 9px; height: 37px" data-orient="recip">
       <div data-edit="card-recip-t" style="font-family:'PT Serif',serif;font-weight:700;font-size:13px;line-height:1.14;color:#6B5527">Reciprocity</div>
-      <div data-edit="card-recip-s" style="font-style:italic;font-size:10.5px;color:#977c45;margin-top: 1px">How we act</div>
+      <div data-edit="card-recip-s" style="font-style:italic;font-size:10.5px;color:#6f6238;margin-top: 1px">How we act</div>
     </div><div style="position: absolute; left: 816px; top: 259px; transform: translate(-50%,-50%); width: 152px; text-align: center; background: rgba(252,251,247,0.96); border: 1px solid rgba(217,187,120,0.55); border-radius: 9px; padding: 5px 10px" data-orient="shared">
-      <div data-edit="card-shared-t" style="font-family:'PT Serif',serif;font-weight:700;font-size:13px;line-height:1.14;color:#6B5527">Shared Power</div><div data-edit="card-shared-s" style="font-style:italic;font-size:10.5px;color:#977c45;margin-top: 1px">How we make decisions</div>
+      <div data-edit="card-shared-t" style="font-family:'PT Serif',serif;font-weight:700;font-size:13px;line-height:1.14;color:#6B5527">Shared Power</div><div data-edit="card-shared-s" style="font-style:italic;font-size:10.5px;color:#6f6238;margin-top: 1px">How we make decisions</div>
       
     </div><div style="position: absolute; left: 956px; top: 181px; transform: translate(-50%,-50%); width: 121px; text-align: center; background: rgba(252,251,247,0.96); border: 1px solid rgba(217,187,120,0.55); border-radius: 9px; padding: 4px 9px; height: 40px" data-orient="pluri">
       <div data-edit="card-pluri-t" style="font-family:'PT Serif',serif;font-weight:700;font-size:13px;line-height:1.14;color:#6B5527">Plurality</div>
-      <div data-edit="card-pluri-s" style="font-style:italic;font-size:10.5px;color:#977c45;margin-top: 1px">How we know</div>
+      <div data-edit="card-pluri-s" style="font-style:italic;font-size:10.5px;color:#6f6238;margin-top: 1px">How we know</div>
     </div><div style="position: absolute; left: 806px; top: 100px; transform: translate(-50%,-50%); width: 202px; text-align: center; background: rgba(252,251,247,0.96); border: 1px solid rgba(217,187,120,0.55); border-radius: 9px; padding: 4px 9px; height: 39px" data-orient="jrf">
       
-      <div data-edit="card-jrf-t" style="font-family:'PT Serif',serif;font-weight:700;font-size:13px;line-height:1.14;color:#6B5527">Interdependence</div><div data-edit="card-jrf-s" style="font-style:italic;font-size:10.5px;color:#977c45;margin-top: 1px">How we perceive reality</div>
+      <div data-edit="card-jrf-t" style="font-family:'PT Serif',serif;font-weight:700;font-size:13px;line-height:1.14;color:#6B5527">Interdependence</div><div data-edit="card-jrf-s" style="font-style:italic;font-size:10.5px;color:#6f6238;margin-top: 1px">How we perceive reality</div>
     </div>
 
     <!-- domain banners -->
@@ -307,7 +308,7 @@
     <div class="ioc-tip" style="position:absolute;left:0;top:0;width:268px;transform:translate(-50%,-50%);background:rgba(252,251,247,0.98);border:1px solid rgba(217,187,120,0.7);border-radius:13px;padding:14px 16px;box-shadow:0 10px 30px rgba(70,55,35,0.26);opacity:0;visibility:hidden;transition:opacity .14s ease;pointer-events:none;z-index:60">
       <button class="ioc-tip-close" type="button" aria-label="Close" style="display:none;position:absolute;top:7px;right:8px;width:22px;height:22px;align-items:center;justify-content:center;border:none;border-radius:50%;background:rgba(57,52,43,0.08);color:#6b5d45;font-size:15px;line-height:1;cursor:pointer;padding:0">×</button>
       <div class="ioc-tip-title" style="font-family:'PT Serif',serif;font-weight:700;font-size:15px;line-height:1.16;color:#6B5527;padding-right:18px"></div>
-      <div class="ioc-tip-sub" style="font-style:italic;font-size:11px;color:#977c45;margin-top:2px;margin-bottom:7px"></div>
+      <div class="ioc-tip-sub" style="font-style:italic;font-size:11px;color:#6f6238;margin-top:2px;margin-bottom:7px"></div>
       <div class="ioc-tip-body" style="font-size:11.5px;line-height:1.5;color:#544E45"></div>
       <a class="ioc-tip-link" target="_blank" rel="noopener" style="display:none;align-items:center;gap:5px;margin-top:9px;font-size:11.5px;font-weight:700;text-decoration:none"></a>
     </div>
@@ -360,6 +361,7 @@
   <!-- attribution -->
   <div data-edit="attrib" style="width:1040px;max-width:100%;margin-top:14px;font-size:12px;color:#8a8377;letter-spacing:.02em"><br></div>
 
+  </main>
   <dc-import name="SiteFooter" hint-size="100%,260px" style="display:block;width:100vw;margin-top:30px"></dc-import>
 
   <!-- ============ CAPACITY DRAWER ============ -->
@@ -816,7 +818,7 @@ class Component extends DCLogic {
       teal:  { bg:'rgb(226,233,231)', bd:'rgba(70,113,111,0.55)', title:'#335a58', sub:'#5d7a78', body:'#3f4a48' },
       green: { bg:'rgb(234,236,219)', bd:'rgba(118,131,74,0.55)',  title:'#5b6733', sub:'#76834a', body:'#474a39' },
       coral: { bg:'rgb(244,229,219)', bd:'rgba(189,106,71,0.6)',   title:'#a8542d', sub:'#b06a48', body:'#5a443a' },
-      orient:{ bg:'rgba(252,251,247,0.98)', bd:'rgba(217,187,120,0.7)', title:'#6B5527', sub:'#977c45', body:'#544E45' }
+      orient:{ bg:'rgba(252,251,247,0.98)', bd:'rgba(217,187,120,0.7)', title:'#6B5527', sub:'#6f6238', body:'#544E45' }
     };
     const route = ['probe','sense','design','adapt','integrate'];
     if (route.indexOf(key) >= 0) return T.route;

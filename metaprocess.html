@@ -80,6 +80,7 @@
 </helmet>
 <div style="{{ rootStyle }}">
   <dc-import name="SiteNav" active="about" hint-size="100%,58px"></dc-import>
+  <main>
 
   <!-- HEADER -->
   <div style="max-width:1100px;margin:0 auto;padding:clamp(30px,6vw,54px) clamp(18px,5vw,30px) 10px">
@@ -95,7 +96,7 @@
     <p style="font-family:'PT Sans',sans-serif;font-size:clamp(14.5px,3.6vw,16px);line-height:1.65;color:#41514a;margin:0;max-width:none">The Route is our meta-process for intervening in complex systems: five phases (Probe, Sense, Design, Adapt, Integrate) that work as a navigation tool, not a checklist. Practitioners often move back and forth between them as the system responds and new insights reshape the problem. The Route also works at different scales of time. A team might move through all five phases in a six-month project, while a movement or institution may take five, ten or more years to do the same. Shorter cycles often sit inside longer ones. Across every scale, systems change tends to build slowly and then shift quickly, so it asks us to hold urgency and patience together, with deadlines elastic enough to absorb what we cannot predict. Tap a stage to open its design canvas, fill it in on screen and download your own copy, or download a blank canvas to print and work through by hand.</p>
     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px">
       <button onClick="{{ downloadAllA4 }}" style="font-family:'PT Sans',sans-serif;font-size:13.5px;font-weight:700;letter-spacing:.01em;color:#fff;background:#8a6a2f;border:none;border-radius:22px;padding:11px 22px;cursor:pointer;box-shadow:0 6px 16px rgba(138,106,47,.28)">↓ Save all canvases as PDF</button>
-      <span style="font-family:'PT Sans',sans-serif;font-size:13px;color:#977c45">or open a single stage below</span>
+      <span style="font-family:'PT Sans',sans-serif;font-size:13px;color:#6f6238">or open a single stage below</span>
     </div>
   </div>
 
@@ -144,7 +145,7 @@
     <!-- RIGHT: selected value -->
     <div style="background:#fffdf8;border:1px solid rgba(176,130,47,.45);border-radius:16px;padding:32px 34px;box-shadow:0 10px 30px rgba(120,95,40,.1);display:flex;flex-direction:column;justify-content:center">
       <h2 style="font-family:'PT Serif',serif;font-weight:700;font-size:23px;line-height:1.14;margin:0;color:#6B5527">{{ sel.name }}</h2>
-      <div style="font-style:italic;font-size:13px;color:#977c45;margin:6px 0 16px">{{ sel.paren }}</div>
+      <div style="font-style:italic;font-size:13px;color:#6f6238;margin:6px 0 16px">{{ sel.paren }}</div>
       
       <p style="font-size:14.5px;line-height:1.7;color:#4a4435;margin:0">{{ sel.body }}</p>
     </div>
@@ -152,6 +153,7 @@
   </div>
 
 
+  </main>
   <dc-import name="SiteFooter" hint-size="100%,300px"></dc-import>
 
   <!-- OVERLAY -->

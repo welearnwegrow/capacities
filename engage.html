@@ -103,12 +103,12 @@
 
   
 
-  <div class="eg-hero" style="position:relative;overflow:hidden;padding:36px 26px 20px">
+  <main><div class="eg-hero" style="position:relative;overflow:hidden;padding:36px 26px 20px">
     <div style="position:relative;max-width:1180px;margin:0 auto;color:#5a443a">
       <h1 style="font-family:'Newsreader',serif;font-weight:500;font-size:50px;line-height:1.02;letter-spacing:-.01em;margin:0 0 14px;color:#8a3f1f">Navigate Systems with Us</h1>
       <p style="font-size:16.5px;line-height:1.65;color:#5a443a;margin:0;max-width:76ch">This <i>Systems Change Learning</i> <i>Guide</i>&nbsp;is a living framework shaped by Jaya &amp; Raïsa and an advisory of changemakers, educators, and researchers working toward just and regenerative futures. This work is a lifelong endeavour, and most of us are just scratching the surface. Our aim is to help&nbsp;changemakers, educators, and leaders take the next step when intervening in systems they belong to.</p>
     </div>
-  </div><main style="max-width:1180px;margin:0 auto;padding:20px 26px 80px">
+  </div><div style="max-width:1180px;margin:0 auto;padding:20px 26px 80px">
 
     <!-- co-editors & contributors -->
     <div>
@@ -194,11 +194,11 @@
         </div>
         <input id="ioc-eg-org" placeholder="Organization / context (optional)" style="font-family:'PT Sans',sans-serif;font-size:14px;padding:11px 13px;border:1px solid rgba(120,105,75,.4);border-radius:9px;background:#fff;outline:none">
         <textarea id="ioc-eg-msg" rows="4" placeholder="How would you like to work together?" style="font-family:'PT Sans',sans-serif;font-size:14px;padding:11px 13px;border:1px solid rgba(120,105,75,.4);border-radius:9px;background:#fff;outline:none;resize:vertical"></textarea>
-        <button id="ioc-eg-send" type="button" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:'PT Sans',sans-serif;font-size:14.5px;font-weight:700;color:#fff;background:#bd6a47;padding:13px 26px;border:none;border-radius:26px;cursor:pointer">Send message →</button>
+        <button id="ioc-eg-send" type="button" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:'PT Sans',sans-serif;font-size:14.5px;font-weight:700;color:#fff;background:#a8542d;padding:13px 26px;border:none;border-radius:26px;cursor:pointer">Send message →</button>
         <p id="ioc-eg-done" style="display:none;font-size:13px;color:#5b6733;font-weight:700;margin:2px 0 0">Thank you — your message has been sent to the editors. We'll be in touch.</p>
       </div>
     </div>
-  </main><dc-import name="SiteFooter" hint-size="100%,260px" style="width:100%"></dc-import>
+  </div></main><dc-import name="SiteFooter" hint-size="100%,260px" style="width:100%"></dc-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
@@ -218,7 +218,7 @@ class Component extends DCLogic {
   }
   renderVals(){
     const base = { fontFamily:"'PT Sans',sans-serif", fontSize:'13.5px', fontWeight:700, padding:'8px 14px', borderRadius:'20px', cursor:'pointer', border:'1px solid rgba(189,106,71,.45)', background:'#fff', color:'#8a4a2f' };
-    const on = Object.assign({}, base, { background:'#bd6a47', color:'#fff', border:'1px solid #bd6a47' });
+    const on = Object.assign({}, base, { background:'#a8542d', color:'#fff', border:'1px solid #a8542d' });
     return {
       offers: this.OFFERS.map(label=>{ const isOn=this.state.picked.includes(label); return { label, on:isOn, style:isOn?on:base, onToggle:()=>this._toggle(label) }; })
     };

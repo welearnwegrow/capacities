@@ -70,7 +70,7 @@
   <dc-import name="SiteNav" active="resources" hint-size="100%,58px" style="width:100%"></dc-import>
 
   <!-- ===== HERO BAND ===== -->
-  <div class="rl-hero" style="position:relative;overflow:hidden;padding:54px 26px 42px">
+  <main><div class="rl-hero" style="position:relative;overflow:hidden;padding:54px 26px 42px">
     <div style="position:relative;max-width:1180px;margin:0 auto">
       <h1 style="font-family:'Newsreader',serif;font-weight:500;font-size:50px;line-height:1.02;letter-spacing:-.01em;margin:0 0 14px;color:#1f3a36">Resource Library</h1>
       <p style="font-size:16px;line-height:1.6;color:#3e544f;margin:0;max-width:70%">These learning resources have been curated by the authors of this work and a growing base of systems changemakers. Not sure where to start? Try <strong style="font-weight:700;color:#1f3a36">Guide Me</strong> — describe what you're working on and we'll point you to the route, learning areas, and resources that fit. You're also invited to suggest resources that have helped you, or contact us to propose a new learning area or resource type.&nbsp;</p>
@@ -88,7 +88,7 @@
     </div>
   </header>
 
-  <main class="rl-main" style="max-width:1180px;margin:0 auto;padding:28px 26px 80px">
+  <div class="rl-main" style="max-width:1180px;margin:0 auto;padding:28px 26px 80px">
 
     <!-- ============ CAPACITIES TAB ============ -->
     <sc-if value="{{ isCapacities }}" hint-placeholder-val="{{ false }}">
@@ -121,7 +121,7 @@
         <!-- search -->
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
           <input value="{{ libSearch }}" onInput="{{ onSearch }}" placeholder="Search titles &amp; descriptions…" style="flex:1;min-width:220px;font-family:'PT Sans',sans-serif;font-size:14px;padding:11px 14px;border:1px solid rgba(120,105,75,.4);border-radius:10px;background:#FCFBF7;color:#39342b;outline:none">
-          <select value="{{ capFilterVal }}" onChange="{{ onCapSelect }}" style="font-family:'PT Sans',sans-serif;font-size:13px;padding:11px 12px;border:1px solid rgba(120,105,75,.4);border-radius:10px;background:#FCFBF7;color:#39342b;cursor:pointer;max-width:240px">
+          <select aria-label="Jump to learning area" value="{{ capFilterVal }}" onChange="{{ onCapSelect }}" style="font-family:'PT Sans',sans-serif;font-size:13px;padding:11px 12px;border:1px solid rgba(120,105,75,.4);border-radius:10px;background:#FCFBF7;color:#39342b;cursor:pointer;max-width:240px">
             <option value="">Jump to learning area…</option>
             <sc-for list="{{ capGroups }}" as="g" hint-placeholder-count="3">
               <optgroup label="{{ g.label }}">
@@ -185,7 +185,7 @@
           <div>
             <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px">
               <h3 style="font-family:'PT Serif',serif;font-weight:700;font-size:17px;margin:0">Methods</h3>
-              <span style="font-size:11.5px;color:#977c45;font-style:italic">more cognitive → more experiential</span>
+              <span style="font-size:11.5px;color:#6f6238;font-style:italic">more cognitive → more experiential</span>
             </div>
             <p style="font-size:12.5px;color:#8a7a5f;margin:0 0 12px">How learning happens. Tap to add to your design.</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:10px;margin-bottom:30px">
@@ -253,7 +253,7 @@
       </div>
     </sc-if>
 
-  </main>
+  </div></main>
 
   <dc-import name="SiteFooter" hint-size="100%,260px" style="width:100%"></dc-import>
 
@@ -408,9 +408,9 @@ class Component extends DCLogic {
     return window.__RESEARCH || {capacities:[],resources:[],conditions:[],methods:[],groupMeta:{}};
   }
   _cols(){ return {
-    teal:{c:'#46716f', accent:'#7E9E9E', soft:'#e2e9e7', head:'#e9efe8'},
+    teal:{c:'#46716f', text:'#3c6260', accent:'#7E9E9E', soft:'#e2e9e7', head:'#e9efe8'},
     green:{c:'#5b6733', accent:'#A2AD68', soft:'#eaecdb', head:'#edefdf'},
-    coral:{c:'#a8542d', accent:'#D08B6C', soft:'#f4e5db', head:'#f6e8de'}
+    coral:{c:'#a8542d', text:'#964a27', accent:'#D08B6C', soft:'#f4e5db', head:'#f6e8de'}
   }; }
   _groupOf(label){ const c=this._data().capacities.find(x=>x.label===label); return c?c.group:'teal'; }
   _resFor(label){ return this._data().resources.filter(r=>r.caps.indexOf(label)>=0); }
@@ -477,7 +477,7 @@ class Component extends DCLogic {
       capTags:r.caps.map(c=>{
         const col=cols[this._groupOf(c)];
         return { label:c, onOpen:(e)=>{ if(e&&e.stopPropagation)e.stopPropagation(); this.openDeep(c); },
-          style:{ fontFamily:"'PT Sans',sans-serif", fontSize:'10.5px', fontWeight:700, padding:'3px 8px', borderRadius:'20px', border:'1px solid '+col.accent, background:col.soft, color:col.c, cursor:'pointer' } };
+          style:{ fontFamily:"'PT Sans',sans-serif", fontSize:'10.5px', fontWeight:700, padding:'3px 8px', borderRadius:'20px', border:'1px solid '+col.accent, background:col.soft, color:col.text||col.c, cursor:'pointer' } };
       })
     };
   }

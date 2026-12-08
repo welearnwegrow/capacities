@@ -58,7 +58,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
 <script src="research-data.js?v=20260731c"></script>
 <script src="notion-config.js?v=20260731c"></script>
-<script src="data-loader.js?v=20260731c"></script>
+<script src="data-loader.js?v=20261208"></script>
 <script src="capacity-detail.js?v=20260731c"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -950,7 +950,7 @@ class Component extends DCLogic {
     const GRP = { teal:{c:'#46716f',name:'Personal Grounding (Power within)',head:'#e3ecea',rgb:[46,113,111]}, green:{c:'#5b6733',name:'Collective Strategy (Power with)',head:'#ebeedd',rgb:[118,131,74]}, coral:{c:'#a8542d',name:'Systemic Action (Power to)',head:'#f4e3d9',rgb:[189,106,71]} };
     const gd = GRP[g] || GRP.teal;
     const det = CD[key] || {};
-    const tcMap = { 'Books':'#46716f','Methods & Toolkits':'#8a6a45','Digital Publications / Reports':'#5b6733','Data Tools':'#2f6f8f','Case Studies':'#a8542d','Networks':'#7a5ea8','Podcast':'#b5852f','Video':'#b14a6b','Articles / Blogposts':'#4a7c59','Articly / Blogposts':'#4a7c59','Other':'#6b5d45' };
+    const tcMap = { 'Books':'#46716f','Methods & Toolkits':'#8a6a45','Digital Publications / Reports':'#5b6733','Data Tools':'#2f6f8f','Case Studies':'#a8542d','Networks':'#7a5ea8','Podcasts':'#b5852f','Videos':'#b14a6b','Articles / Essays':'#4a7c59','Other':'#6b5d45' };
     const tcol = (t)=>{ if(tcMap[t]) return tcMap[t]; let h=0; for(let i=0;i<t.length;i++){ h=(h*31+t.charCodeAt(i))>>>0; } /* hex form of hsl(h 42% 42%) so '+1f' adds the pale tag background */ const hue=h%360, s=.42, l=.42, a=s*Math.min(l,1-l); const f=n=>{ const k=(n+hue/30)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0'); }; return '#'+f(0)+f(8)+f(4); };
     const normUrl = (u)=>{ if(!u) return '#'; u=String(u).trim(); if(!u||u==='#') return '#'; if(/^(https?:\/\/|mailto:|tel:)/i.test(u)) return u; if(/^\/\//.test(u)) return 'https:'+u; return 'https://'+u.replace(/^\/+/,''); };
     const list = (R.resources||[]).filter(r=>r.caps && r.caps.indexOf(key)>=0);

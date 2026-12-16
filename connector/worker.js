@@ -515,7 +515,7 @@ export default {
           } while (cursor && ++guard < 10);
           return out;
         }
-        const patch = (id, props) => fetch("https://api.notion.com/v1/pages/" + id, { method: "PATCH", headers, body: JSON.stringify({ properties: props }) });
+        const patch = async (id, props, db) => fetch("https://api.notion.com/v1/pages/" + id, { method: "PATCH", headers, body: JSON.stringify({ properties: db ? await fitProps(headers, db, props) : props }) });
         const res = { feedback: 0, queries: 0 };
         try {
           if (env.FEEDBACK_DB_ID) {
@@ -523,13 +523,13 @@ export default {
               const props = { Name: { title: [{ text: { content: name } }] }, Email: { email } };
               if (noEmail) props["No Email"] = { select: { name: "No Email" } };
               if (referredBy) props["Referred by"] = { rich_text: [{ text: { content: referredBy } }] };
-              let r = await patch(pg.id, props);
-              if (!r.ok) r = await patch(pg.id, { Name: props.Name, Email: props.Email });
+              let r = await patch(pg.id, props, env.FEEDBACK_DB_ID);
+              if (!r.ok) r = await patch(pg.id, { Name: props.Name, Email: props.Email }, env.FEEDBACK_DB_ID);
               if (r.ok) res.feedback++;
             }
           }
           if (env.QUERIES_DB_ID) {
-            for (const pg of await rowsFor(env.QUERIES_DB_ID)) { const r = await patch(pg.id, { Email: { email } }); if (r.ok) res.queries++; }
+            for (const pg of await rowsFor(env.QUERIES_DB_ID)) { const r = await patch(pg.id, { Email: { email } }, env.QUERIES_DB_ID); if (r.ok) res.queries++; }
           }
           return json({ ok: true, updated: res }, 200, cors);
         } catch (e) {
@@ -565,10 +565,10 @@ export default {
         if (rating) props["Rating"] = { select: { name: rating.slice(0, 90) } };
         const visitorId = String(body.visitorId || "").trim();
         if (visitorId) props["Visitor ID"] = { rich_text: [{ text: { content: visitorId.slice(0, 80) } }] };
-        const create = (p) =>
+        const create = async (p) =>
           fetch("https://api.notion.com/v1/pages", {
             method: "POST", headers,
-            body: JSON.stringify({ parent: { database_id: fDb }, properties: p }),
+            body: JSON.stringify({ parent: { database_id: fDb }, properties: await fitProps(headers, fDb, p) }),
           });
         try {
           let r = await create(props);
@@ -616,7 +616,7 @@ export default {
         const r = await fetch("https://api.notion.com/v1/pages", {
           method: "POST",
           headers,
-          body: JSON.stringify({ parent: { database_id: dbId }, properties: props }),
+          body: JSON.stringify({ parent: { database_id: dbId }, properties: await fitProps(headers, dbId, props) }),
         });
         if (!r.ok) {
           // If there is no "Status" select option yet, retry without it so the
@@ -626,7 +626,7 @@ export default {
             delete props["Status"];
             const r2 = await fetch("https://api.notion.com/v1/pages", {
               method: "POST", headers,
-              body: JSON.stringify({ parent: { database_id: dbId }, properties: props }),
+              body: JSON.stringify({ parent: { database_id: dbId }, properties: await fitProps(headers, dbId, props) }),
             });
             if (r2.ok) return json({ ok: true, note: "Created without Status (add a Status select column to enable pending/approve)." }, 200, cors);
           }
@@ -870,7 +870,8 @@ function trackingProps(body) {
 // parsed. Returns { ok, pageId, detail }.
 async function notionUpsert(headers, dbId, pageId, props) {
   const OPTIONAL = ["Session ID", "Visitor ID", "Turn index", "Status", "Prompt raw", "Est. cost (USD)", "Matched by", "Email"];
-  async function attempt(p) {
+  async function attempt(p0) {
+    const p = await fitProps(headers, dbId, p0);
     if (pageId) {
       const r = await fetch("https://api.notion.com/v1/pages/" + pageId, { method: "PATCH", headers, body: JSON.stringify({ properties: p }) });
       if (r.ok) return { ok: true, pageId };
@@ -925,9 +926,9 @@ function mapRow(page) {
   const caps = msNames(capProp).map(normalizeCap);
 
   const featProp = byName(/^featured$/i) || byName(/^(editor|pick)/i);
-  const featured = featProp && featProp.type === "checkbox" ? !!featProp.checkbox : false;
+  const featured = truthy(featProp);
   const gsProp = byName(/global\s*south/i);
-  const globalSouth = gsProp && gsProp.type === "checkbox" ? !!gsProp.checkbox : false;
+  const globalSouth = truthy(gsProp);
 
   // Status gate: if a Status column exists, only show Approved/Published/Live rows.
   // If there is no Status column at all, every row is shown.
@@ -936,6 +937,7 @@ function mapRow(page) {
   if (statusProp) {
     const sv = statusProp.type === "status" && statusProp.status ? statusProp.status.name
              : statusProp.type === "select" && statusProp.select ? statusProp.select.name
+             : statusProp.type === "rich_text" ? plain(statusProp.rich_text)
              : "";
     if (!sv || !/approv|publish|live|done/i.test(sv)) _skip = true;
   }
@@ -947,7 +949,86 @@ function msNames(prop) {
   if (!prop) return [];
   if (prop.type === "multi_select") return prop.multi_select.map((o) => o.name);
   if (prop.type === "select" && prop.select) return [prop.select.name];
+  // A copied/imported database can turn a tag column into plain text such as
+  // "Listening Deeply, Thinking in Systems" — split it back into tags.
+  if (prop.type === "rich_text" || prop.type === "title") {
+    return plain(prop[prop.type]).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
+  }
   return [];
+}
+
+// Checkbox-like columns that a copy may have turned into select/text ("Yes", "true").
+function truthy(prop) {
+  if (!prop) return false;
+  if (prop.type === "checkbox") return !!prop.checkbox;
+  const v = prop.type === "select" && prop.select ? prop.select.name
+          : prop.type === "rich_text" ? plain(prop.rich_text) : "";
+  return /^(yes|true|y|1|checked|x)$/i.test(String(v).trim());
+}
+
+// ---- Fit outgoing properties to the database's real column types ----
+// If a database is copied, imported or edited, a column can change type (text →
+// select, select → checkbox…). Rather than failing the whole write, read the
+// database's schema (cached for 10 minutes) and convert each value to the type
+// the column actually has. Columns the database doesn't have are dropped.
+const SCHEMA_CACHE = {};
+async function dbSchema(headers, dbId) {
+  const hit = SCHEMA_CACHE[dbId];
+  if (hit && Date.now() - hit.t < 10 * 60 * 1000) return hit.s;
+  try {
+    const r = await fetch("https://api.notion.com/v1/databases/" + dbId, { headers });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const s = {};
+    for (const k in (d.properties || {})) s[k] = d.properties[k].type;
+    SCHEMA_CACHE[dbId] = { t: Date.now(), s };
+    return s;
+  } catch (e) { return null; }
+}
+function outText(v) {
+  const t = Object.keys(v || {})[0];
+  const x = v[t];
+  if (t === "title" || t === "rich_text") return (x || []).map((r) => (r.text && r.text.content) || r.plain_text || "").join("");
+  if (t === "select" || t === "status") return x && x.name ? x.name : "";
+  if (t === "multi_select") return (x || []).map((o) => o.name).join(", ");
+  if (t === "checkbox") return x ? "Yes" : "No";
+  if (x == null) return "";
+  return String(x);
+}
+function toType(key, v, type) {
+  const from = Object.keys(v || {})[0];
+  if (!from) return null;
+  if (from === type) return v;
+  const txt = outText(v).trim();
+  switch (type) {
+    case "rich_text": return { rich_text: richChunks(txt, 1900) };
+    case "title": return { title: [{ text: { content: txt.slice(0, 1900) } }] };
+    case "select": return txt ? { select: { name: txt.replace(/,/g, " ").slice(0, 100) } } : null;
+    case "status": return txt ? { status: { name: txt.slice(0, 100) } } : null;
+    case "multi_select": return { multi_select: txt.split(/[,;\n]/).map((n) => n.trim()).filter(Boolean).slice(0, 25).map((n) => ({ name: n.slice(0, 100) })) };
+    case "checkbox": return { checkbox: /^(yes|true|y|1|checked|ok)$/i.test(txt) || (!!txt && txt.toLowerCase() === key.toLowerCase()) };
+    case "email": return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(txt) ? { email: txt.slice(0, 200) } : null;
+    case "url": return txt ? { url: txt.slice(0, 1900) } : null;
+    case "number": { const n = parseFloat(txt); return Number.isFinite(n) ? { number: n } : null; }
+    case "phone_number": return txt ? { phone_number: txt.slice(0, 100) } : null;
+    default: return null; // formula, created_time, relation… can't be written
+  }
+}
+async function fitProps(headers, dbId, props) {
+  const s = dbId ? await dbSchema(headers, dbId) : null;
+  if (!s) return props; // couldn't read the schema → send as-is (old behaviour)
+  const titleKey = Object.keys(s).find((k) => s[k] === "title");
+  const out = {};
+  for (const k in props) {
+    let key = k;
+    if (!(key in s)) {
+      if (props[k] && props[k].title && titleKey) key = titleKey; // title column was renamed
+      else continue;
+    }
+    const conv = toType(key, props[k], s[key]);
+    if (conv) out[key] = conv;
+  }
+  return out;
 }
 
 function plain(rich) {

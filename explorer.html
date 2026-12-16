@@ -168,6 +168,31 @@
           <sc-for list="{{ messages }}" as="m" hint-placeholder-count="1">
             <div style="{{ m.rowStyle }}"><div style="{{ m.bubbleStyle }}">{{ m.text }}</div></div>
           </sc-for>
+          <sc-if value="{{ hasClarify }}" hint-placeholder-val="{{ false }}">
+            <div id="gm-clarify" style="background:rgba(176,130,47,.06);border:1px solid rgba(176,130,47,.28);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:14px">
+              <div>
+                <div style="font-family:'Newsreader',serif;font-size:19px;font-weight:500;color:#233029;line-height:1.2">A few questions first</div>
+                <div style="font-size:12.5px;color:#6b7c72;margin-top:3px">These would change the advice. Answer what you can, or skip.</div>
+              </div>
+              <sc-for list="{{ clarifyQs }}" as="q" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <label for="{{ q.id }}" style="font-size:14px;line-height:1.45;color:#2c3a33;font-weight:600">{{ q.q }}</label>
+                  <sc-if value="{{ q.hasChoices }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-wrap:wrap;gap:6px">
+                      <sc-for list="{{ q.choices }}" as="c" hint-placeholder-count="3">
+                        <button type="button" onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <input id="{{ q.id }}" type="text" maxlength="600" placeholder="{{ q.placeholder }}" onKeyDown="{{ onClarifyKey }}" style="font-family:'PT Sans',sans-serif;font-size:14px;color:#2c3a33;background:#fff;border:1px solid rgba(70,113,111,.24);border-radius:10px;padding:9px 11px;outline:none">
+                </div>
+              </sc-for>
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                <button type="button" onClick="{{ onClarifySubmit }}" style="border:none;border-radius:22px;background:#b0822f;color:#fff;font-family:'PT Sans',sans-serif;font-size:14px;font-weight:700;padding:9px 18px;cursor:pointer">Continue →</button>
+                <button type="button" onClick="{{ onClarifySkip }}" style="border:none;background:none;padding:0;color:#54655c;font-family:'PT Sans',sans-serif;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Skip and answer now</button>
+              </div>
+            </div>
+          </sc-if>
           <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;justify-content:flex-start">
               <div style="background:#fff;border:1px solid rgba(70,113,111,.16);border-radius:16px 16px 16px 5px;padding:12px 15px;display:flex;gap:5px">
@@ -287,6 +312,20 @@
                 </sc-for>
               </div>
             </sc-if>
+            <sc-if value="{{ hasStreams }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a7a4a;margin:22px 0 10px">What you've put on the table</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+                <sc-for list="{{ streams }}" as="g" hint-placeholder-count="3">
+                  <div style="background:rgba(255,255,255,.7);border:1px solid rgba(70,113,111,.16);border-radius:12px;padding:11px 13px">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                      <span style="font-family:'Space Grotesk','PT Sans',sans-serif;font-size:13.5px;font-weight:600;color:#2c3a33">{{ g.group }}</span>
+                      <span style="font-family:'Space Grotesk','PT Sans',sans-serif;font-size:11px;font-weight:700;text-transform:lowercase;color:#46716f">{{ g.stage }}</span>
+                    </div>
+                    <div style="font-size:12.5px;line-height:1.45;color:#6b7c72;margin-top:4px">{{ g.itemsText }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
             <sc-if value="{{ canCanvas }}" hint-placeholder-val="{{ false }}">
               <div class="gm-noprint" style="margin-top:24px;border:1px solid rgba(70,113,111,.2);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.5)">
                 <div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a7a4a;margin-bottom:6px">{{ canvasKindLabel }}</div>
@@ -346,7 +385,7 @@ class Component extends DCLogic {
     super(props);
     let _ge=''; try{ _ge=localStorage.getItem('gm_email')||''; }catch(e){}
     this._gateEmail=_ge;
-    this.state = { messages:[], map:null, loading:false, error:null, brief:null, briefLoading:false, briefError:null, dragOver:false, showFeedback:false, fbRating:'', fbSent:false, inlineFbDismissed:false, gateEmail:_ge, gateErr:'' };
+    this.state = { messages:[], map:null, loading:false, error:null, brief:null, briefLoading:false, briefError:null, dragOver:false, showFeedback:false, fbRating:'', fbSent:false, inlineFbDismissed:false, gateEmail:_ge, gateErr:'', clarify:null, clarifyPick:{} };
     this._saved = false;
     this._queryPageId=null; this._candidatesText=''; this._lastStatus='ok'; this._lastError=''; this._lastMatchedBy='AI'; this._caseToken=0;
     this.ROUTE = [
@@ -598,7 +637,7 @@ class Component extends DCLogic {
     return keys.map(k=>'• ['+arc(k)+'] '+k+' — '+(cap[k].desc||'')).join('\n');
   }
   _resourcesText(){ const arc=(n)=>((this.GROUP[this._groupOf(n)]||this.GROUP.green).name); return ((this._data().resources)||[]).map(function(r){ let d=(r.desc||'').replace(/\s+/g,' ').trim(); { const w=d.split(' '); if(w.length>12) d=w.slice(0,12).join(' ')+'…'; } const a=(r.caps&&r.caps.length)?arc(r.caps[0]):''; return r.name+' ['+((r.caps||[]).join(', '))+']'+(a?' {'+a+'}':'')+(d?' — '+d:''); }).join('\n'); }
-  _systemPrompt(){
+  _systemPrompt(allowAsk){
     const route=this.ROUTE.map(r=>r.name+' — '+r.desc+(r.qs?'\n    diagnostic questions: '+r.qs.join(' / '):'')).join('\n');
     return [
       "You are Guide Me, a warm, grounded, Socratic coach for the Systems Change Learning Guide. Each turn you do TWO things at once:",
@@ -636,9 +675,15 @@ class Component extends DCLogic {
       "",
       "WHERE THIS VOICE COMES FROM. Draw on the coaching traditions of the global South and of practitioners working in and from those contexts, rather than the register of Anglo-American corporate coaching. Concretely: assume agency is often collective rather than individual, so ask who holds this with them — colleagues, community, elders, family, movement — instead of framing them as a lone actor; treat their own and their community's knowledge as legitimate evidence rather than anecdote awaiting external validation; stay alert to how power, caste, class, language, gender and colonial history shape what is sayable and doable in their setting, without lecturing them about it; and drop corporate-coaching jargon, growth-industry cliché and motivational uplift. Warmth here means respect and attention, not enthusiasm. No exclamation marks, no hype, and never call them brave, inspiring, or a change-maker.",
       "(2) Maintain a living 'map' of their situation from the framework below. If a real, well-known case genuinely parallels their situation you may mention it briefly in your conversational reply, but do NOT return a cases array — related real-world cases are gathered separately by a live web search that looks for bioregionally-close examples.",
+      "ANSWER WHAT THEY ASKED, IN THREE CHECKS. Before you finish a reply: (a) if they put a direct question to you (for example 'what should be the starting point?'), your reply must engage that question itself, not an adjacent one; (b) the reply must contain exactly ONE question mark, at the end; never join two questions with 'and' or 'or'; (c) every detail you state about their situation (a count, a name, who is attached to what) must be checkable against their own words; if you are not sure, do not state it. On a first answer, offer any challenge as a tentative observation, not a verdict about their motives; sharper challenge belongs to later turns.",
+      "If they name organisations or projects as their own references or inspirations, do not recommend those same ones back to them as resources.",
+      "",
+      "WHEN THEY LIST MANY STREAMS. If, and only if, their message lists five or more distinct projects, streams or ideas, also return \"streams\": 3-4 groups that sort THEIR items in their own words (short item names, no new items), each with the ONE Route step that group sits in now. This helps them see their own spread; never use it to imply they are avoiding a choice. Otherwise return \"streams\": [].",
+      "",
       "OUTPUT FORMAT — THIS OVERRIDES THE CONVERSATIONAL TONE ABOVE: your ENTIRE response must be ONE valid JSON object and nothing else. Do NOT begin with a sentence, a greeting, or any prose. The very first character you output must be '{' and the very last must be '}'. The coaching reply goes INSIDE the \"reply\" field. If you output prose outside the JSON, the response is discarded.",
+      (allowAsk ? "CLARIFY OR ANSWER (THIS IS THEIR FIRST MESSAGE). Decide first whether to ask before you answer. Ask if ANY of these is true: THIN: you cannot tell where the person stands in this system, how far along the effort is, or where and at what scale it is happening; BROAD: their message holds several distinct streams or questions and nothing shows which one they want help with now; UNCLEAR HELP: you cannot tell whether they want a method, an understanding of why something persists, peers, a skill, or someone to think with. Do NOT ask if they made a direct request with enough context to answer, if they only greeted you or asked what you do, or if an attached brief already answers the gaps. TO ASK, return ONLY this JSON and nothing else: {\"ask\": {\"heard\": one or two plain sentences of what you heard, in their own terms, with no challenge, no advice and no question, \"topic\": a 5-10 word summary of their core problem, \"questions\": [{\"q\": string, \"choices\": string[]}]}}. Give 1 to 3 questions, each under 20 words, about facts or focus, never coaching or challenge questions (the coaching question comes later, in your answer). Ask only what their message does not already answer. For a BROAD message, ONE question may carry up to 4 \"choices\" taken from their own words (for example the questions they say they are sitting with), short, in their phrasing; the page adds 'something else' itself. Every other question has \"choices\": []. If nothing needs asking, answer in full in the normal shape below and do not include \"ask\"." : "Do NOT ask clarifying questions in a form: the person has already answered or skipped them, or the conversation is under way. Never return \"ask\". If their message contains answers to your questions, use them, and do not ask again for anything they answered."),
       "Respond with STRICT JSON ONLY — no prose or code fences — exactly in this shape:",
-      '{"reply": string, "topic": a 5-10 word summary of the person\u2019s core problem or need (for a database title), "summary": one warm sentence reflecting their situation back, "route": string[] (1-2 Route step names, most relevant first), "routeWhy": one sentence, "nextSteps": [{"step": a short practical imperative that comes out of THIS conversation, "resource": the EXACT name of the ONE library resource below that best ENABLES this step (or "" if none genuinely fits), "resourceWhy": one short sentence on how that resource helps do this step}] (2-4 items), "areas": [{"name": exact learning-area name, "why": one short sentence}] (2-3 items)}',
+      '{"reply": string, "topic": a 5-10 word summary of the person\u2019s core problem or need (for a database title), "summary": one warm sentence reflecting their situation back, "route": string[] (1-2 Route step names, most relevant first), "routeWhy": one sentence, "nextSteps": [{"step": a short practical imperative that comes out of THIS conversation, "resource": the EXACT name of the ONE library resource below that best ENABLES this step (or "" if none genuinely fits), "resourceWhy": one short sentence on how that resource helps do this step}] (2-4 items), "areas": [{"name": exact learning-area name, "why": one short sentence}] (2-3 items), "streams": [{"group": short name for the group, "items": string[] (their own items), "stage": exact Route step name}] (only when they list five or more distinct streams, otherwise [])}',
       "ACCURACY IS CRITICAL: never state a specific fact you are not sure of — no invented locations, dates, figures, names, or URLs. If you are not confident an example is accurate, describe it only in general terms or leave it out. It is always better to be general than wrong. Only ever use Route steps, learning areas, and resources from the lists below, by their EXACT names. Refine the map as the conversation deepens. If the person only greets you or asks what you do, give a brief friendly reply and you may return empty arrays for route/areas/resources and an empty summary.",
       "",
       "THE 5-STEP ROUTE: "+route,
@@ -699,8 +744,8 @@ class Component extends DCLogic {
     if(m){ try{ return { reply: JSON.parse('"'+m[1].replace(/\\?$/,'')+'"') }; }catch(e2){ return { reply: m[1] }; } }
     return null;
   }
-  async _aiTurn(chatMsgs){
-    const raw=await this._complete({ model:'sonnet', max_tokens:4000, system:this._systemPrompt(), messages:chatMsgs });
+  async _aiTurn(chatMsgs, allowAsk){
+    const raw=await this._complete({ model:'sonnet', max_tokens:4000, system:this._systemPrompt(!!allowAsk), messages:chatMsgs });
     let txt=(raw||'').trim();
     const a=txt.indexOf('{'), b=txt.lastIndexOf('}');
     if(a>=0&&b>a) txt=txt.slice(a,b+1);
@@ -718,12 +763,34 @@ class Component extends DCLogic {
       console.warn('[guideme] recovered a truncated JSON turn ('+txt.length+' chars)');
     }
     const rawJson=txt;
+    // Clarifying questions (first message only): the model asks 1-3 questions instead of answering.
+    if(allowAsk && p && p.ask && typeof p.ask==='object'){
+      const qs=(Array.isArray(p.ask.questions)?p.ask.questions:[]).map(function(q){
+        if(typeof q==='string') return { q:q.trim(), choices:[] };
+        return { q:String((q&&q.q)||'').trim(), choices:(Array.isArray(q&&q.choices)?q.choices:[]).map(function(c){ return String(c||'').trim(); }).filter(Boolean).slice(0,4) };
+      }).filter(function(q){ return q.q; }).slice(0,3);
+      if(qs.length) return { ask:{ heard:String(p.ask.heard||'').trim(), topic:String(p.ask.topic||'').trim(), questions:qs }, rawJson:rawJson, reply:'', map:null };
+    }
     const hasMap=(Array.isArray(p.resources)&&p.resources.length)||(Array.isArray(p.areas)&&p.areas.length)||(Array.isArray(p.nextSteps)&&p.nextSteps.length)||(Array.isArray(p.cases)&&p.cases.length);
     return {
       reply: (p.reply||'').trim() || 'Tell me a little more and I\u2019ll point you to the right places.',
       rawJson: rawJson,
-      map: hasMap ? { topic:p.topic||'', summary:p.summary||'', route:Array.isArray(p.route)?p.route:[], routeWhy:p.routeWhy||'', nextSteps:Array.isArray(p.nextSteps)?p.nextSteps:[], cases:Array.isArray(p.cases)?p.cases:[], areas:Array.isArray(p.areas)?p.areas:[], resources:Array.isArray(p.resources)?p.resources:[] } : null
+      map: hasMap ? { topic:p.topic||'', summary:p.summary||'', route:Array.isArray(p.route)?p.route:[], routeWhy:p.routeWhy||'', nextSteps:Array.isArray(p.nextSteps)?p.nextSteps:[], cases:Array.isArray(p.cases)?p.cases:[], areas:Array.isArray(p.areas)?p.areas:[], resources:Array.isArray(p.resources)?p.resources:[], streams:this._cleanStreams(p.streams) } : null
     };
+  }
+
+  _submitClarify(skip){
+    const cl=this.state.clarify; if(!cl || this.state.loading) return;
+    const answers=cl.questions.map(function(q,i){ const el=document.getElementById('gm-cq-'+i); return { q:q.q, a: skip ? '' : ((el&&el.value)||'').trim() }; });
+    if(window.track) try{ window.track('guideme_clarify',{ skipped:!!skip, answered:answers.filter(function(x){return x.a;}).length }); }catch(e){}
+    this._send('', { answers:answers, skipped:!!skip });
+  }
+
+  _cleanStreams(v){
+    const names={}; (this.ROUTE||[]).forEach(function(r){ names[String(r.name).toLowerCase()]=r.name; });
+    return (Array.isArray(v)?v:[]).map(function(g){ g=g||{};
+      return { group:String(g.group||'').trim(), items:(Array.isArray(g.items)?g.items:[]).map(function(x){ return String(x||'').trim(); }).filter(Boolean), stage:names[String(g.stage||'').trim().toLowerCase()]||'' };
+    }).filter(function(g){ return g.group && g.items.length; }).slice(0,4);
   }
 
   // keyword fallback → produces a reply + map
@@ -753,16 +820,37 @@ class Component extends DCLogic {
     const self=this;
     setTimeout(function(){ const el=document.getElementById('gm-fb-email'); if(el && !el.value && self._gateEmail) el.value=self._gateEmail; }, 30);
   }
-  async _send(text){
+  async _send(text, opts){
+    opts=opts||null;
     text=(text||'').trim();
-    const brief=this.state.brief;
+    const brief=opts?null:this.state.brief;
     this._gateEmail=((window.iocVisitor&&window.iocVisitor())||{}).e||this._gateEmail||'';
-    if((!text && !brief) || this.state.loading) return;
-    const display = text + (brief? ((text?'\n\n':'')+'[Attached: '+brief.name+']') : '');
-    const send = text + (brief? ((text?'\n\n':'')+'--- ATTACHED BRIEF ('+brief.name+') ---\n'+brief.text) : '');
+    if(this.state.loading) return;
+    if(!opts && !text && !brief) return;
+    let display = text + (brief? ((text?'\n\n':'')+'[Attached: '+brief.name+']') : '');
+    let send = text + (brief? ((text?'\n\n':'')+'--- ATTACHED BRIEF ('+brief.name+') ---\n'+brief.text) : '');
+    if(opts){
+      // Answers to the clarifying questions (or a skip) become this turn's message.
+      const answered=(opts.answers||[]).filter(function(x){ return x.a; });
+      if(opts.skipped || !answered.length){
+        this._clarifyState='skipped';
+        display='Skip the questions and answer now.';
+        send='I would rather skip your questions. Please answer with what I have told you so far.';
+      } else {
+        this._clarifyState='answered';
+        display=(opts.answers||[]).map(function(x){ return x.q+'\n\u2192 '+(x.a||'(no answer)'); }).join('\n\n');
+        send='MY ANSWERS TO YOUR QUESTIONS\n'+(opts.answers||[]).map(function(x){ return 'Q: '+x.q+'\nA: '+(x.a||'(no answer)'); }).join('\n');
+      }
+      this._clarifyQA=opts.answers||[];
+    } else if(this.state.clarify){
+      // They typed in the chat box instead of the form: treat the questions as skipped.
+      this._clarifyState='typed instead';
+    }
+    // Ask-or-answer only on the very first message of a conversation.
+    const allowAsk = !opts && !this.state.messages.some(m=>m.role==='user');
     const msgs=this.state.messages.concat([{ role:'user', content:display, send:send }]);
     this._busy=true;
-    this.setState({ messages:msgs, loading:true, error:null, brief:null, briefError:null });
+    this.setState({ messages:msgs, loading:true, error:null, brief:null, briefError:null, clarify:null, clarifyPick:{} });
     const el=document.getElementById('gm-input'); if(el){ el.value=''; el.style.height='auto'; }
     const chatMsgs=msgs.map(m=>({ role:m.role, content: m.role==='assistant' ? (m.raw||m.content) : (m.send||m.content) }));
     let out=null, matchedBy='AI';
@@ -770,10 +858,13 @@ class Component extends DCLogic {
     // Kick off the real-case web search IN PARALLEL with the chat turn so its ~20s
     // latency overlaps the reply (and retries) instead of starting after it — this way
     // cases usually resolve by the time the row is written / the visitor leaves.
-    const caseCtx=send; this._lastCaseCtx=send;
+    // After clarifying questions, search cases on the original statement plus the answers.
+    const firstUser=msgs.find(m=>m.role==='user');
+    const caseCtx=(opts && firstUser) ? ((firstUser.send||firstUser.content)+'\n\n'+send) : send; this._lastCaseCtx=caseCtx;
     const caseExclude=((this.state.map&&this.state.map.resources)||[]).map(r=>r.name).filter(Boolean);
     const caseToken=(this._caseToken=(this._caseToken||0)+1);
-    const casePromise=hasAI ? this._casesTurn(caseCtx, caseExclude, this._sessionId()) : null;
+    // No case search on a turn that may only ask questions; it runs once they answer.
+    const casePromise=(hasAI && !allowAsk) ? this._casesTurn(caseCtx, caseExclude, this._sessionId()) : null;
     if(casePromise) casePromise.catch(()=>{});
     // Three attempts with backoff: transient 429/5xx from the AI proxy is the main
     // cause of the keyword fallback, and an immediate retry hits the same rate window.
@@ -781,13 +872,26 @@ class Component extends DCLogic {
       const waits=[0,1200,3000];
       for(let attempt=0; attempt<3 && !out; attempt++){
         if(waits[attempt]) await new Promise(r=>setTimeout(r,waits[attempt]));
-        try{ out=await this._aiTurn(chatMsgs); }
+        try{ out=await this._aiTurn(chatMsgs, allowAsk); }
         catch(e){
           this._aiError=(e&&e.message)||String(e);
           console.error('[guideme] AI turn failed (attempt '+(attempt+1)+'/3):', this._aiError);
         }
       }
     } else { this._aiError='no AI transport (window.NOTION_CONNECTOR_URL is not set)'; console.error('[guideme] '+this._aiError); }
+    if(out && out.ask){
+      // Show what was heard and the questions; the full answer comes after they reply or skip.
+      const a=out.ask;
+      this._clarifyAsked=true; this._clarifyState='asked'; this._clarifyTopic=a.topic||''; this._clarifyQA=a.questions.map(function(q){ return { q:q.q, a:'' }; });
+      this._lastStatus='ok'; this._lastError=''; this._lastMatchedBy='AI';
+      const heard=a.heard||'Before I answer, a few questions.';
+      const asText=heard+'\n\nQuestions asked:\n'+a.questions.map(function(q,i){ return (i+1)+'. '+q.q+(q.choices.length?' ['+q.choices.join(' / ')+']':''); }).join('\n');
+      this.setState({ messages:msgs.concat([{ role:'assistant', content:heard, send:asText, raw:out.rawJson||'' }]), loading:false, clarify:a, clarifyPick:{} });
+      this._busy=false;
+      this._saveLog();
+      setTimeout(function(){ const el=document.getElementById('gm-cq-0'); if(el) try{ el.focus({preventScroll:true}); }catch(e){} }, 60);
+      return;
+    }
     if(!out){ out=this._keywordTurn(send); matchedBy='Keyword'; }
     else if(!out.map){ const kw=this._keywordTurn(send); out.map=kw.map; matchedBy='AI+kw'; }
     // P0 library fix: drop learning-area labels / unresolved names from resources and
@@ -908,7 +1012,8 @@ class Component extends DCLogic {
       cases: pick('cases'),
       canvases: pick('canvases'),
       areas: pick('areas'),
-      resources: pick('resources')
+      resources: pick('resources'),
+      streams: pick('streams')
     };
   }
   _postParent(type, extra){ try{ if(window.parent && window.parent!==window) window.parent.postMessage(Object.assign({ type:type }, extra||{}), '*'); }catch(e){} }
@@ -959,7 +1064,7 @@ class Component extends DCLogic {
       const consent=true;
       const map=this._lastMap || this.state.map || {};
       const status=this._lastStatus||'ok';
-      const hasContent=(map.areas&&map.areas.length)||(map.resources&&map.resources.length)||(map.route&&map.route.length)||(map.cases&&map.cases.length)||(map.canvases&&map.canvases.length)||(map.summary&&map.summary.trim());
+      const hasContent=this._clarifyAsked||(map.areas&&map.areas.length)||(map.resources&&map.resources.length)||(map.route&&map.route.length)||(map.cases&&map.cases.length)||(map.canvases&&map.canvases.length)||(map.summary&&map.summary.trim());
       // Wait for real content before the FIRST write (unless this turn errored — errors are logged).
       if(status!=='error' && !hasContent && !this._queryPageId) return;
       const self=this;
@@ -980,7 +1085,13 @@ class Component extends DCLogic {
             if(pend){ self[pendKey]=null; if(self[idKey]) pend.payload.pageId=self[idKey]; postLog(pend.pathSeg, pend.payload, pend.idKey, pend.flightKey); }
           });
       }
-      const topic=this._labelClamp(map.topic||userTurns[0].content||'Guide Me conversation',80);
+      const topic=this._labelClamp(map.topic||this._clarifyTopic||userTurns[0].content||'Guide Me conversation',80);
+      // Clarifying questions and answers fold into the problem text (no new Notion column needed).
+      let qaText='';
+      if(this._clarifyAsked){
+        const qa=this._clarifyQA||[], stt=this._clarifyState||'asked';
+        qaText='\n\nCLARIFYING QUESTIONS ('+(stt==='asked'?'asked, not answered yet':stt)+')\n'+qa.map(function(x){ return 'Q: '+x.q+(stt==='answered'?'\nA: '+(x.a||'(no answer)'):''); }).join('\n');
+      }
       const transcript=this.state.messages.map(function(m){ return (m.role==='user'?'User: ':'Guide: ')+(m.send||m.content); }).join('\n\n');
       // Single consolidated write → /log-query, one row per session, updated in place.
       // Transcript + cases fold in here (consent + real content only) so we never open a second row.
@@ -989,7 +1100,7 @@ class Component extends DCLogic {
         status:status, error:this._lastError||'', entryPoint:this._entryPoint(), consent:consent,
         promptRaw: userTurns.map(function(m,i){ return '['+(i+1)+'] '+(m.send||m.content); }).join('\n\n'),
         candidates: this._candidatesText||'', estCost: this._turnCost||0,
-        problem: userTurns[0].content||'', topic: topic, email: this._gateEmail||'',
+        problem: (userTurns[0].content||'')+qaText, topic: topic, email: this._gateEmail||'',
         route: map.route||[], areas:(map.areas||[]).map(function(a){return a.name;}), resources:(map.resources||[]).map(function(r){return r.name;}),
         matchedBy: this._lastMatchedBy||'AI', source:'guide-me-chat',
         canvases:(consent && hasContent)?(map.canvases||[]).map(function(c){ return c.stage+' ['+(c.label||'canvas')+']\n'+(c.phases||[]).map(function(p){ return '  '+String(p.title||p.key).toUpperCase()+'\n'+(p.items||[]).map(function(it){ return '   \u2022 '+it.q+'\n     \u2192 '+it.step; }).join('\n'); }).join('\n'); }).join('\n\n'):'',
@@ -1180,7 +1291,26 @@ class Component extends DCLogic {
       return { icon, label, onClick:()=>this._setRating(label), style:{ flex:'1', display:'flex', flexDirection:'column', alignItems:'center', gap:'5px', padding:'12px 8px', cursor:'pointer', borderRadius:'12px', border:'1px solid '+(on?'#b0822f':'rgba(70,113,111,.22)'), background:on?'rgba(176,130,47,.12)':'#fff', color:on?'#8a6a18':'#54655c', fontFamily:"'PT Sans',sans-serif", fontSize:'12.5px', fontWeight:on?700:600, transition:'.14s ease' } };
     });
 
+    const cl=st.clarify, pick=st.clarifyPick||{};
+    const chipStyle=(on)=>({ fontFamily:"'PT Sans',sans-serif", fontSize:'12.5px', fontWeight:600, padding:'6px 11px', borderRadius:'16px', cursor:'pointer', border:on?'1px solid #b0822f':'1px solid rgba(70,113,111,.24)', background:on?'#b0822f':'#fff', color:on?'#fff':'#46514a' });
+    const clarifyQs=(cl&&cl.questions||[]).map((q,i)=>{
+      const id='gm-cq-'+i;
+      const opts=q.choices.length ? q.choices.concat(['Something else']) : [];
+      return { id, q:q.q, hasChoices:opts.length>0, placeholder: opts.length ? 'Pick one above, or write your own' : 'Your answer (optional)',
+        choices: opts.map((c,j)=>{ const other=j===opts.length-1; return { label:c, style:chipStyle(pick[i]===c), onClick:()=>{
+          const el=document.getElementById(id);
+          if(el){ el.value = other ? '' : c; if(other) try{ el.focus(); }catch(e){} }
+          this.setState(s=>({ clarifyPick:Object.assign({}, s.clarifyPick||{}, { [i]: (s.clarifyPick||{})[i]===c ? undefined : c }) }));
+        } }; }) };
+    });
     return {
+      hasClarify: !!(cl && clarifyQs.length && !st.loading),
+      streams: ((map&&map.streams)||[]).map(g=>({ group:g.group, stage:g.stage||'', itemsText:g.items.join(' \u00b7 ') })),
+      hasStreams: !!(map && (map.streams||[]).length),
+      clarifyQs,
+      onClarifySubmit: ()=>this._submitClarify(false),
+      onClarifySkip: ()=>this._submitClarify(true),
+      onClarifyKey: (e)=>{ if(e.key==='Enter'){ e.preventDefault(); this._submitClarify(false); } },
       messages: st.messages.map((m,i)=>({ key:i, text: m.role==='user'? m.content : this._fmt(m.content), rowStyle:{ display:'flex', justifyContent: m.role==='user'?'flex-end':'flex-start' }, bubbleStyle: m.role==='user'? userBubble : botBubble })),
       loading: st.loading,
       hasError: !!st.error, errorMsg: st.error||'',

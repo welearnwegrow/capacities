@@ -2,8 +2,8 @@
   var KEY='ioc-assess-v1';
   var BANDS=[{name:'Personal Grounding (Power within)',color:'#46716f'},{name:'Collective Strategy (Power with)',color:'#5b6733'},{name:'Systemic Action (Power to)',color:'#a8542d'}];
   var LV=['','Emerging (0-2)','Developing (2-5)','Effective (5-10)','Influential (10+)'];
-  // Heading of the results and the saved PDF. The line under it is REPORT_SUB plus the person's name, if known.
-  var REPORT_TITLE='My Systems Change Practice', REPORT_SUB='Self-assessment';
+  // Heading of the results and the saved PDF. No name is printed on either.
+  var REPORT_TITLE='Systems Change Capacities Self-Assessment';
   var SCALE_NAME='Levels of Practice';
   var levels={}, meta={}, assessOn=false, cellMap={};
   try{ levels=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ levels={}; }
@@ -34,7 +34,7 @@
     var rated=Object.keys(levels).length;
     var dstr=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
     var html='<div style="padding:34px 34px 30px">';
-    html+='<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:24px"><h2 style="font-family:Newsreader,serif;font-weight:600;font-size:26px;color:#6e4f1e;margin:0">'+REPORT_TITLE+'<span style="display:block;margin-top:5px;font-family:PT Sans,sans-serif;font-weight:400;font-size:14px;color:#6b5d45">'+[REPORT_SUB].concat((function(){ try{ var w=JSON.parse(localStorage.getItem('ioc-assess-who')||'null'); if(w&&w.n){ var d=document.createElement('div'); d.textContent=w.n; return [d.innerHTML]; } }catch(e){} return []; })()).filter(Boolean).join(' \u00b7 ')+'</span></h2><button id="ioc-assess-print" type="button" class="ioc-noprint" style="font-family:PT Sans,sans-serif;font-size:13px;font-weight:700;color:#fff;background:#6e4f1e;border:none;border-radius:20px;padding:9px 18px;cursor:pointer;margin-right:52px">Save as PDF</button></div>';
+    html+='<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:24px"><h2 style="font-family:Newsreader,serif;font-weight:600;font-size:26px;color:#6e4f1e;margin:0">'+REPORT_TITLE+'</h2><button id="ioc-assess-print" type="button" class="ioc-noprint" style="font-family:PT Sans,sans-serif;font-size:13px;font-weight:700;color:#fff;background:#6e4f1e;border:none;border-radius:20px;padding:9px 18px;cursor:pointer;margin-right:52px">Save as PDF</button></div>';
     html+='<div class="ioc-radars" style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px">';
     BANDS.forEach(function(b,bi){ var names=bandIslands[bi].map(function(o){return o.name;}); html+='<div style="text-align:center"><div style="font-family:PT Serif,serif;font-weight:700;font-size:15px;color:'+b.color+';margin-bottom:6px">'+b.name+'</div>'+radarSVG(names,b.color)+'</div>'; });
     html+='</div>';
@@ -56,7 +56,7 @@
     var modal=document.getElementById('ioc-assess-modal'); if(modal) modal.scrollTop=0;
     document.getElementById('ioc-assess-overlay').scrollTop=0;
     if(window.track){ window.track('assessment_complete', {rated: rated}); }
-    document.getElementById('ioc-assess-print').addEventListener('click',function(){ if(window.iocLogAction) window.iocLogAction('download','Saved self-assessment PDF'); var old=document.title, nm=''; try{ var w=JSON.parse(localStorage.getItem('ioc-assess-who')||'null'); if(w&&w.n) nm='-'+w.n.trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,''); }catch(e){} document.title='Self-Assessment'+nm+'-'+(function(t){ return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); })(new Date()); var back=function(){ document.title=old; window.removeEventListener('afterprint',back); }; window.addEventListener('afterprint',back); window.print(); setTimeout(back,4000); });
+    document.getElementById('ioc-assess-print').addEventListener('click',function(){ if(window.iocLogAction) window.iocLogAction('download','Saved self-assessment PDF'); var old=document.title; document.title='Systems-Change-Capacities-Self-Assessment'+'-'+(function(t){ return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); })(new Date()); var back=function(){ document.title=old; window.removeEventListener('afterprint',back); }; window.addEventListener('afterprint',back); window.print(); setTimeout(back,4000); });
   }
   function init(t){
     var grids=document.querySelectorAll('[data-assess-grid]');

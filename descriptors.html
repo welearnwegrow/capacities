@@ -32,6 +32,18 @@
     .ioc-swipe{ display:inline !important; }
   }
   .ioc-swipe{ display:none; }
+  @media screen and (max-width:860px){
+    #ioc-assess-overlay{ padding:10px !important; }
+    #ioc-assess-results > div{ padding:22px 16px 20px !important; }
+    #ioc-assess-results h2{ padding-right:44px; }
+    #ioc-assess-results .ioc-radars{ grid-template-columns:1fr !important; gap:26px !important; }
+    #ioc-assess-results .ioc-radars svg{ max-width:440px !important; }
+    #ioc-assess-results .ioc-radars svg text{ font-size:12.5px; }
+    #ioc-assess-results .ioc-levels{ grid-template-columns:1fr 1fr !important; }
+  }
+  @media screen and (max-width:600px){
+    #ioc-assess-results .ioc-levels{ grid-template-columns:1fr !important; }
+  }
   @media print {
     @page { size: A4 landscape; margin:8mm 10mm; }
     body * { visibility:hidden !important; }

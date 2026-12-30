@@ -2,6 +2,8 @@
   var KEY='ioc-assess-v1';
   var BANDS=[{name:'Personal Grounding (Power within)',color:'#46716f'},{name:'Collective Strategy (Power with)',color:'#5b6733'},{name:'Systemic Action (Power to)',color:'#a8542d'}];
   var LV=['','Emerging (0-2)','Developing (2-5)','Effective (5-10)','Influential (10+)'];
+  // Heading of the results and the saved PDF. The line under it is REPORT_SUB plus the person's name, if known.
+  var REPORT_TITLE='My Systems Change Practice', REPORT_SUB='Self-assessment';
   var SCALE_NAME='Levels of Practice';
   var levels={}, meta={}, assessOn=false, cellMap={};
   try{ levels=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ levels={}; }
@@ -15,12 +17,12 @@
     save(); updateCount();
   }
   function repaint(){ Object.keys(cellMap).forEach(function(name){ var cs=cellMap[name]; cs.forEach(function(c){ paint(c,false); }); var lv=levels[name]; if(lv){ paint(cs[lv-1],true,BANDS[meta[name].band].color); } }); }
-  function wrapLabel(s){ var words=s.split(' '), lines=[], cur=''; words.forEach(function(w){ if((cur+' '+w).trim().length>13){ if(cur) lines.push(cur); cur=w; } else { cur=(cur?cur+' ':'')+w; } }); if(cur) lines.push(cur); return lines.slice(0,2); }
+  function wrapLabel(s){ var words=s.split(' '), lines=[], cur=''; words.forEach(function(w){ if((cur+' '+w).trim().length>15){ if(cur) lines.push(cur); cur=w; } else { cur=(cur?cur+' ':'')+w; } }); if(cur) lines.push(cur); return lines; }
   function radarSVG(islands,color){
-    var n=islands.length, cx=190, cy=170, R=78, svg='<svg viewBox="0 0 380 340" width="100%" style="max-width:380px;display:block;margin:0 auto">';
+    var n=islands.length, cx=190, cy=170, R=78, svg='<svg viewBox="0 52 380 250" width="100%" style="max-width:380px;display:block;margin:0 auto">';
     var i,a,g;
     for(g=1;g<=4;g++){ var pts=''; for(i=0;i<n;i++){ a=-Math.PI/2+i*2*Math.PI/n; pts+=(cx+Math.cos(a)*R*g/4).toFixed(1)+','+(cy+Math.sin(a)*R*g/4).toFixed(1)+' '; } svg+='<polygon points="'+pts+'" fill="none" stroke="rgba(120,105,75,.18)" stroke-width="1"></polygon>'; }
-    for(i=0;i<n;i++){ a=-Math.PI/2+i*2*Math.PI/n; var ex=cx+Math.cos(a)*R, ey=cy+Math.sin(a)*R; svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+ex.toFixed(1)+'" y2="'+ey.toFixed(1)+'" stroke="rgba(120,105,75,.22)" stroke-width="1"></line>'; var lx=cx+Math.cos(a)*(R+14), ly=cy+Math.sin(a)*(R+14); var anc=Math.abs(Math.cos(a))<0.34?'middle':(Math.cos(a)>0?'start':'end'); var lines=wrapLabel(islands[i]); var ty=ly-(lines.length-1)*6.5; svg+='<text x="'+lx.toFixed(1)+'" y="'+ty.toFixed(1)+'" font-family="PT Sans,sans-serif" font-size="11.5" fill="#6b5d45" text-anchor="'+anc+'" dominant-baseline="middle">'; lines.forEach(function(ln,li){ svg+='<tspan x="'+lx.toFixed(1)+'" dy="'+(li===0?0:13)+'">'+ln.replace(/&/g,'&amp;')+'</tspan>'; }); svg+='</text>'; }
+    for(i=0;i<n;i++){ a=-Math.PI/2+i*2*Math.PI/n; var ex=cx+Math.cos(a)*R, ey=cy+Math.sin(a)*R; svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+ex.toFixed(1)+'" y2="'+ey.toFixed(1)+'" stroke="rgba(120,105,75,.22)" stroke-width="1"></line>'; var lx=cx+Math.cos(a)*(R+14), ly=cy+Math.sin(a)*(R+14); var anc=Math.abs(Math.cos(a))<0.34?'middle':(Math.cos(a)>0?'start':'end'); var lines=wrapLabel(islands[i]); var sn=Math.sin(a), extra=(lines.length-1)*13; var ty=ly-extra*(sn<-0.8?1:(sn>0.5?0:0.5)); svg+='<text x="'+lx.toFixed(1)+'" y="'+ty.toFixed(1)+'" font-family="PT Sans,sans-serif" font-size="11.5" fill="#6b5d45" text-anchor="'+anc+'" dominant-baseline="middle">'; lines.forEach(function(ln,li){ svg+='<tspan x="'+lx.toFixed(1)+'" dy="'+(li===0?0:13)+'">'+ln.replace(/&/g,'&amp;')+'</tspan>'; }); svg+='</text>'; }
     var dp='', any=false; for(i=0;i<n;i++){ a=-Math.PI/2+i*2*Math.PI/n; var lv=levels[islands[i]]||0; if(lv)any=true; dp+=(cx+Math.cos(a)*R*lv/4).toFixed(1)+','+(cy+Math.sin(a)*R*lv/4).toFixed(1)+' '; }
     if(any) svg+='<polygon points="'+dp+'" fill="'+color+'33" stroke="'+color+'" stroke-width="2"></polygon>';
     svg+='</svg>'; return svg;
@@ -32,17 +34,17 @@
     var rated=Object.keys(levels).length;
     var dstr=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
     var html='<div style="padding:34px 34px 30px">';
-    html+='<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:24px"><h2 style="font-family:Newsreader,serif;font-weight:600;font-size:26px;color:#6e4f1e;margin:0">Self-Assessment'+(function(){ try{ var w=JSON.parse(localStorage.getItem('ioc-assess-who')||'null'); if(w&&w.n){ var d=document.createElement('div'); d.textContent=w.n; return ' \u2014 '+d.innerHTML; } }catch(e){} return ''; })()+'</h2><button id="ioc-assess-print" type="button" class="ioc-noprint" style="font-family:PT Sans,sans-serif;font-size:13px;font-weight:700;color:#fff;background:#6e4f1e;border:none;border-radius:20px;padding:9px 18px;cursor:pointer;margin-right:52px">Save as PDF</button></div>';
+    html+='<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:24px"><h2 style="font-family:Newsreader,serif;font-weight:600;font-size:26px;color:#6e4f1e;margin:0">'+REPORT_TITLE+'<span style="display:block;margin-top:5px;font-family:PT Sans,sans-serif;font-weight:400;font-size:14px;color:#6b5d45">'+[REPORT_SUB].concat((function(){ try{ var w=JSON.parse(localStorage.getItem('ioc-assess-who')||'null'); if(w&&w.n){ var d=document.createElement('div'); d.textContent=w.n; return [d.innerHTML]; } }catch(e){} return []; })()).filter(Boolean).join(' \u00b7 ')+'</span></h2><button id="ioc-assess-print" type="button" class="ioc-noprint" style="font-family:PT Sans,sans-serif;font-size:13px;font-weight:700;color:#fff;background:#6e4f1e;border:none;border-radius:20px;padding:9px 18px;cursor:pointer;margin-right:52px">Save as PDF</button></div>';
     html+='<div class="ioc-radars" style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px">';
     BANDS.forEach(function(b,bi){ var names=bandIslands[bi].map(function(o){return o.name;}); html+='<div style="text-align:center"><div style="font-family:PT Serif,serif;font-weight:700;font-size:15px;color:'+b.color+';margin-bottom:6px">'+b.name+'</div>'+radarSVG(names,b.color)+'</div>'; });
     html+='</div>';
     html+='<div class="ioc-levels" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">';
-    var LVL=['','Emerging (0-2)','Developing (2-5)','Effective (5-10)','Influential (10+)'];
+    var LVL=['',['Emerging','0\u20132'],['Developing','2\u20135'],['Effective','5\u201310'],['Influential','10+']];
     var lv2;
     for(lv2=4;lv2>=1;lv2--){ (function(lv){
       var names=Object.keys(levels).filter(function(n){return levels[n]===lv;}).sort();
-      html+='<div style="background:rgba(244,238,225,.5);border-radius:12px;padding:14px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:8px"><span style="width:12px;height:12px;border-radius:50%;background:rgba(70,113,111,'+(0.2+lv*0.2)+')"></span><span style="font-family:PT Sans,sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#6b5d45">'+LVL[lv]+' ('+names.length+')</span></div>';
-      if(names.length){ html+='<div style="display:flex;flex-direction:column;gap:6px">'; names.forEach(function(n){ html+='<div style="font-size:12.5px;color:#3f3a31;display:flex;gap:7px;align-items:baseline"><span style="width:6px;height:6px;border-radius:50%;flex:none;background:'+BANDS[meta[n].band].color+'"></span>'+n+'</div>'; }); html+='</div>'; }
+      html+='<div style="background:rgba(244,238,225,.5);border-radius:12px;padding:14px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:8px"><span style="flex:none;width:12px;height:12px;border-radius:50%;background:rgba(70,113,111,'+(0.2+lv*0.2)+')"></span><span class="ioc-lvhead" style="font-family:PT Sans,sans-serif;font-size:13px;line-height:1.35;color:#6b5d45"><b style="color:#3f3a31">'+LVL[lv][0]+'</b> ('+LVL[lv][1]+' years of practice)</span></div>';
+      if(names.length){ html+='<div style="font-size:11.5px;color:#8a7a5f;margin:-2px 0 8px 19px">'+names.length+(names.length===1?' area':' areas')+'</div><div style="display:flex;flex-direction:column;gap:6px">'; names.forEach(function(n){ html+='<div style="font-size:12.5px;color:#3f3a31;display:flex;gap:7px;align-items:baseline"><span style="width:6px;height:6px;border-radius:50%;flex:none;background:'+BANDS[meta[n].band].color+'"></span>'+n+'</div>'; }); html+='</div>'; }
       else { html+='<div style="font-size:12px;color:#9a8d76;font-style:italic">None yet</div>'; }
       html+='</div>';
     })(lv2); }
@@ -54,7 +56,7 @@
     var modal=document.getElementById('ioc-assess-modal'); if(modal) modal.scrollTop=0;
     document.getElementById('ioc-assess-overlay').scrollTop=0;
     if(window.track){ window.track('assessment_complete', {rated: rated}); }
-    document.getElementById('ioc-assess-print').addEventListener('click',function(){ if(window.iocLogAction) window.iocLogAction('download','Saved self-assessment PDF'); var old=document.title, nm=''; try{ var w=JSON.parse(localStorage.getItem('ioc-assess-who')||'null'); if(w&&w.n) nm='-'+w.n.trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,''); }catch(e){} document.title='Self-Assessment'+nm+'-'+new Date().toISOString().slice(0,10); var back=function(){ document.title=old; window.removeEventListener('afterprint',back); }; window.addEventListener('afterprint',back); window.print(); setTimeout(back,4000); });
+    document.getElementById('ioc-assess-print').addEventListener('click',function(){ if(window.iocLogAction) window.iocLogAction('download','Saved self-assessment PDF'); var old=document.title, nm=''; try{ var w=JSON.parse(localStorage.getItem('ioc-assess-who')||'null'); if(w&&w.n) nm='-'+w.n.trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,''); }catch(e){} document.title='Self-Assessment'+nm+'-'+(function(t){ return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); })(new Date()); var back=function(){ document.title=old; window.removeEventListener('afterprint',back); }; window.addEventListener('afterprint',back); window.print(); setTimeout(back,4000); });
   }
   function init(t){
     var grids=document.querySelectorAll('[data-assess-grid]');

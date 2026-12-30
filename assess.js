@@ -2,7 +2,7 @@
   var KEY='ioc-assess-v1';
   var BANDS=[{name:'Personal Grounding (Power within)',color:'#46716f'},{name:'Collective Strategy (Power with)',color:'#5b6733'},{name:'Systemic Action (Power to)',color:'#a8542d'}];
   var LV=['','Emerging (0-2)','Developing (2-5)','Effective (5-10)','Influential (10+)'];
-  var SCALE_NAME='Widening Circles';
+  var SCALE_NAME='Levels of Practice';
   var levels={}, meta={}, assessOn=false, cellMap={};
   try{ levels=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ levels={}; }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(levels)); }catch(e){} }
@@ -118,7 +118,7 @@
       ov.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="ioc-scale-title" style="position:relative;margin:auto;width:100%;max-width:520px;background:#fbf7ee;border:1px solid rgba(176,130,47,.4);border-radius:18px;padding:26px 26px 22px;box-shadow:0 20px 50px rgba(40,30,15,.25);font-family:PT Sans,sans-serif;display:flex;flex-direction:column;gap:14px">'+
         '<button type="button" data-x="1" aria-label="Close" style="position:absolute;top:14px;right:14px;width:36px;height:36px;border:none;border-radius:50%;background:rgba(60,50,25,.1);color:#4a4230;font-size:20px;line-height:1;cursor:pointer">×</button>'+
         '<div id="ioc-scale-title" style="font-family:Newsreader,serif;font-size:26px;line-height:1.15;color:#6e4f1e;padding-right:44px">'+SCALE_NAME+'</div>'+
-        '<p style="margin:0;font-size:14.5px;line-height:1.6;color:#5a4a2c">This scale describes how far your practice reaches in a learning area. At each level the circle widens: from your own life, to a group, to an organisation, to a whole field.</p>'+
+        '<p style="margin:0;font-size:14.5px;line-height:1.6;color:#5a4a2c">This scale describes how far your practice reaches in a learning area. Each level goes further: from your own life, to a group, to an organisation, to a whole field.</p>'+
         rows.map(function(r,i){ return '<div style="display:flex;gap:12px;align-items:flex-start"><span style="flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center"><span style="width:'+(12+i*8)+'px;height:'+(12+i*8)+'px;border-radius:50%;background:rgba(46,113,111,'+(0.4+i*0.2)+')"></span></span><div><div style="font-size:15px;font-weight:700;color:#26302d">'+r[0]+' <span style="font-weight:400;font-size:13px;color:#6b5d45">· '+r[1]+'</span></div><div style="font-size:14px;line-height:1.5;color:#4a4230">'+r[2]+'</div></div></div>'; }).join('')+
         '<p style="margin:0;padding-top:12px;border-top:1px solid #e4dcc8;font-size:13.5px;line-height:1.55;color:#5a4a2c">The years are a rough guide. Choose the level that sounds most like how you work now, even if your years differ. You may be at different levels in different areas.</p></div>';
       function close(){ ov.remove(); document.removeEventListener('keydown',key); if(link) link.focus(); }
